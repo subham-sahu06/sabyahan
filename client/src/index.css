@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wdth.css';
+
+/* Printed in black, filled in blue: "ink" is the site talking, "pen" is what a person filled in. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-sheet: #f4f6f5;
+  --color-raised: #e9edeb;
+  --color-ink: #16201c;
+  --color-ink-2: #4a5650;
+  --color-ink-3: #66726c;
+  --color-line: #d5dcd8;
+  --color-cover: #1d4b3e;
+  --color-cover-2: #2a5b4d;
+  --color-on-cover: #b4cdc4;
+  --color-tape: #111916;
+  --color-pen: #1b3fa6;
+  --color-red: #b3261e;
+
+  --font-sans: 'Anek Latin Variable', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pen);
+    outline-offset: 2px;
+  }
+  .on-cover :focus-visible {
+    outline-color: #ffffff;
+  }
+  .on-cover .label-paper :focus-visible {
+    outline-color: var(--color-pen);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@utility wide {
+  font-stretch: 118%;
+}
+@utility narrow {
+  font-stretch: 84%;
+}
+
+/* A pasted label: white paper with a printed border just inside its edge */
+@utility label-paper {
+  background: var(--color-white);
+  color: var(--color-ink);
+  border-radius: 6px;
+  padding: 6px;
+  & > * {
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+  }
+}
+
+/* What a person fills in sits on a ruled line, in ballpoint blue */
+@utility filled {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  background: transparent;
+  color: var(--color-pen);
+  font-weight: 500;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-ink-3);
+  text-overflow: ellipsis;
+  transition: border-color 150ms var(--ease-out);
+  &::placeholder {
+    color: var(--color-ink-3);
+    font-weight: 400;
+    opacity: 1;
+  }
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-pen);
+    box-shadow: 0 1px 0 var(--color-pen);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-red);
+  }
+  & option {
+    color: var(--color-ink);
+    background: var(--color-white);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@utility settle {
+  animation: settle 240ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
