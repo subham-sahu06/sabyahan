@@ -93,7 +93,7 @@ const describe = (paper) =>
     `${paper.subjectCode} ${paper.subject}`,
     `${PARTS[paper.part]} ${paper.examYear}`,
     `semester ${paper.semester}`,
-    paper.stream,
+    `${paper.stream} ${paper.branches.includes(ALL) ? 'all branches' : paper.branches.join(', ')}`,
     paper.attempt,
   ].filter(Boolean).join(', ');
 
@@ -106,8 +106,10 @@ async function refuseDuplicate(values, sha256, ownId) {
       throw new DuplicatePaper(409, message, { file: message });
     }
   }
-  const { part, stream, semester, subject, subjectCode, examYear, attempt } = values;
-  const sameExam = await Paper.findOne({ ...others, part, stream, semester, subject, subjectCode, examYear, attempt });
+  const { part, stream, branches, semester, subject, subjectCode, examYear, attempt } = values;
+  // ECE and CSE can have different papers for one subject code. It is the same exam only if they share a branch.
+  const sharedBranch = branches.includes(ALL) ? {} : { branches: { $in: [...branches, ALL] } };
+  const sameExam = await Paper.findOne({ ...others, part, stream, semester, subject, subjectCode, examYear, attempt, ...sharedBranch });
   if (sameExam) throw new DuplicatePaper(409, `This paper is already there: ${describe(sameExam)}`);
 }
 

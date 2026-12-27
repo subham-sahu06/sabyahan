@@ -30,8 +30,9 @@ const paperSchema = new mongoose.Schema(
 
 paperSchema.index(
   // The subject is part of this, because one code can be printed on two subjects.
-  { part: 1, stream: 1, semester: 1, subject: 1, subjectCode: 1, examYear: 1, attempt: 1 },
-  { unique: true, name: 'one_paper_per_subject_exam' },
+  // The branches too, because each branch can have its own paper for the same subject.
+  { part: 1, stream: 1, semester: 1, subject: 1, subjectCode: 1, examYear: 1, attempt: 1, branches: 1 },
+  { unique: true, name: 'one_paper_per_branch_exam' },
 );
 
 export const Paper = mongoose.model('Paper', paperSchema);

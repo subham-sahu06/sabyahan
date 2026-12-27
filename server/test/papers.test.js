@@ -114,6 +114,34 @@ test('one code on two subjects: both can be added, and choosing the code keeps b
   await app.send('DELETE', `/api/admin/papers/${papers.find((paper) => paper.subject === second.subject).id}`, {}, cookie);
 });
 
+test('each branch can have its own paper for one subject code, and each shows only in its own card', async () => {
+  const python = { semester: 3, subject: 'Python Programming', subjectCode: 'PYT-200', branchNames: {} };
+  const ids = [];
+  for (const [details, file] of [
+    [{ branches: ['ECE'] }, 'python ece'],
+    [{ branches: ['CSE', 'CST'] }, 'python cse'],
+    [{ stream: 'BCA', branches: ['ALL'] }, 'python bca'],
+  ]) {
+    const answer = await add({ ...python, ...details }, pdf(file));
+    assert.equal(answer.status, 201, file);
+    ids.push((await answer.json()).paper.id);
+  }
+
+  const { papers, branchNames } = await (await app.get('/api/papers?part=end')).json();
+  const inCard = (stream, branch) => branchPapers(papers, stream, branch).filter((paper) => paper.subjectCode === 'PYT-200').map((paper) => paper.id);
+  assert.deepEqual(inCard('btech', 'ece'), [ids[0]]);
+  assert.deepEqual(inCard('btech', 'cse'), [ids[1]]);
+  assert.deepEqual(inCard('btech', 'cst'), [ids[1]]);
+  assert.deepEqual(inCard('bca', branchCards(papers, branchNames, 'bca')[0].slug), [ids[2]]);
+
+  // A branch still cannot get two papers for one exam.
+  const again = await add({ ...python, branches: ['ECE', 'EEE'] }, pdf('python ece again'));
+  assert.equal(again.status, 409);
+  assert.match((await again.json()).message, /B\.Tech ECE/);
+  assert.equal((await add({ ...python, branches: ['ALL'] }, pdf('python for all'))).status, 409);
+  for (const id of ids) await app.send('DELETE', `/api/admin/papers/${id}`, {}, cookie);
+});
+
 test('outside B.Tech, cards are by branch from semester 1, and ALL means every branch seen in that stream', async () => {
   const bsc = { part: 'mid', stream: 'B.Sc', branchNames: { AGR: 'Agriculture', CSC: 'Computer Science' } };
   await add({ ...bsc, part: 'end', subject: 'Agronomy', subjectCode: 'AGR-111', branches: ['AGR'] }, pdf('agronomy'));
