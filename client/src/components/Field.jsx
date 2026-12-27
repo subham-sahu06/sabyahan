@@ -10,26 +10,27 @@ export function Field({ label, hint, error, children, className = '' }) {
   const describedBy = [error && errorId, hint && !error && hintId].filter(Boolean).join(' ') || undefined;
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-[15px] leading-5">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block font-medium">{label}</label>
       {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
-      {hint && !error && <p id={hintId} className="mt-1 text-sm leading-5 text-ink-3">{hint}</p>}
+      {hint && !error && <p id={hintId} className="mt-1 text-sm text-ink-3">{hint}</p>}
       <FieldError id={errorId}>{error}</FieldError>
     </div>
   );
 }
 
-export function SelectLine({ className = '', children, ...props }) {
+/** `className` is for the box around it, `look` for the control itself. */
+export function Select({ className = '', look = '', children, ...props }) {
   return (
-    <div className="relative min-w-0 flex-1">
-      <select className={`filled pr-7 ${props.value === '' ? 'font-normal text-ink-3' : ''} ${className}`} {...props}>
+    <div className={`relative min-w-0 ${className}`}>
+      <select className={`control pr-9 ${look}`} {...props}>
         {children}
       </select>
-      <ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" className="pointer-events-none absolute right-0 top-[13px] text-ink-3" />
+      <ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" className="pointer-events-none absolute right-3 top-[13px] text-ink-2" />
     </div>
   );
 }
 
-/** A text line that offers values already in use and still takes a new one. */
+/** A text box that offers values already in use and still takes a new one. */
 export function TextField({ label, hint, error, className, suggestions = [], onChange, ...input }) {
   const listId = useId();
   return (
@@ -41,7 +42,7 @@ export function TextField({ label, hint, error, className, suggestions = [], onC
             autoComplete="off"
             list={suggestions.length ? listId : undefined}
             onChange={(event) => onChange(event.target.value)}
-            className="filled"
+            className="control"
             {...aria}
             {...input}
           />
@@ -61,13 +62,13 @@ export function SelectField({ label, hint, error, className, options, empty = 'C
   return (
     <Field label={label} hint={hint} error={error} className={className}>
       {(aria) => (
-        <SelectLine onChange={(event) => onChange(event.target.value)} {...aria} {...select}>
+        <Select onChange={(event) => onChange(event.target.value)} {...aria} {...select}>
           <option value="">{empty}</option>
           {options.map((option) => {
             const { value, label: text } = option.label ? option : { value: option, label: option };
             return <option key={value} value={value}>{text}</option>;
           })}
-        </SelectLine>
+        </Select>
       )}
     </Field>
   );

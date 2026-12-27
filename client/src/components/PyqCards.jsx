@@ -1,73 +1,93 @@
 import { Link } from 'react-router';
-import { ArrowRight } from 'lucide-react';
-import { Spine } from './Layout.jsx';
-import { CodeFlag, RuledGrid } from './SubjectGrid.jsx';
+import { ChevronRight } from 'lucide-react';
+import { papersText } from '../lib/paper-options.js';
+import { CardGrid, Code } from './SubjectGrid.jsx';
 
-const papersText = (count) => (count === 1 ? '1 paper' : `${count} papers`);
+// The blue gets deeper from the 1st year to the last.
+const yearTint = (year) => ['bg-tint-1', 'bg-tint-2', 'bg-tint-3', 'bg-tint-4'][Math.min(year, 4) - 1];
+const shortNumber = (card) => card.number.replace(' and ', ' & ');
 
-/** A practical file lying on the sheet: cloth cover, laced spine and a pasted label with one big line and a few small ones. */
-function PracticalFile({ to, year, title, big, lines, className = '' }) {
+/** The number of the semester, small, next to the name of its page. */
+export function SemesterSign({ card }) {
   return (
-    <Link
-      to={to}
-      data-year={year}
-      className={`cloth relative flex h-full items-center justify-center overflow-hidden rounded-md py-6 pl-6 pr-2 transition-[background-color,transform] duration-150 hover:bg-cover-2 active:scale-[0.98] @min-[250px]:pl-11 @min-[250px]:pr-6 ${className}`}
-    >
-      <Spine small />
-      <span className="label-paper w-full max-w-[380px]">
-        <span className="block px-2.5 pb-3 pt-2 @min-[250px]:px-4 @min-[250px]:pb-5 @min-[250px]:pt-3">
-          <span className="block text-[15px] leading-5">{title}</span>
-          <span className="wide block break-words border-b border-ink-3 pb-1 text-[24px] font-medium leading-[1.25] text-pen @min-[250px]:text-[34px]">{big}</span>
-          {lines.map((line) => <span key={line} className="block border-b border-ink-3 pb-0.5 pt-2 font-medium tabular-nums text-pen @min-[250px]:text-[18px]">{line}</span>)}
-        </span>
+    <span aria-hidden="true" className={`wide flex h-16 min-w-16 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 text-3xl font-semibold text-blue-dark lg:h-20 lg:min-w-20 ${yearTint(Math.max(card.year, 2))}`}>
+      {shortNumber(card)}
+    </span>
+  );
+}
+
+function SemesterTile({ card, to }) {
+  return (
+    <Link to={to} className={`group flex min-h-36 min-w-0 flex-col rounded-xl p-4 transition-colors duration-150 hover:bg-blue hover:text-white ${yearTint(card.year)}`}>
+      <span className="text-sm">Semester</span>
+      <span className="wide whitespace-nowrap text-[44px] font-semibold leading-[52px] tabular-nums text-blue-dark transition-colors duration-150 group-hover:text-white">
+        {shortNumber(card)}
       </span>
+      <span className="mt-auto pt-2 text-sm">{card.yearText}</span>
+      <span className="text-sm tabular-nums">{papersText(card.count)}</span>
     </Link>
   );
 }
 
-export function StreamCards({ cards, linkTo }) {
+const COLUMNS = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
+const SPANS = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4' };
+
+/**
+ * The semesters of one stream. "1 and 2" is as wide as two others, so all eight fill two rows of four.
+ * With fewer of them the last one takes what is left of its row, and the card has no hole.
+ */
+function SemesterTiles({ cards, linkTo }) {
+  const widths = cards.map((card) => (card.number.includes('and') ? 2 : 1));
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  const columns = { 1: 1, 2: 2, 3: 3, 5: 3, 6: 3 }[total] ?? 4;
+  const free = (columns - (total % columns)) % columns;
   return (
-    <ul className="grid gap-4 p-4 sm:grid-cols-2 sm:gap-6 sm:p-6">
-      {cards.map((card) => (
-        <li key={card.slug} className="@container">
-          <PracticalFile to={linkTo(card)} title="Stream" big={card.name} lines={[papersText(card.count)]} className="sm:min-h-[clamp(240px,42vh,420px)]" />
-        </li>
-      ))}
+    <ul className={`grid grid-cols-2 gap-3 ${COLUMNS[columns]}`}>
+      {cards.map((card, i) => {
+        const last = i === cards.length - 1;
+        const onPhone = widths[i] === 2 || (last && total % 2) ? 'col-span-2' : '';
+        return (
+          <li key={card.slug} className={`grid ${onPhone} ${SPANS[widths[i] + (last ? free : 0)]}`}>
+            <SemesterTile card={card} to={linkTo(card)} />
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-/** The files of one stream, side by side. The cloth of a file goes by its year. */
-export function SemesterCards({ cards, linkTo }) {
+/** One card for each stream with its semesters inside. streams: [{ slug, name, count, semesters }] */
+export function StreamCards({ streams, linkTo }) {
   return (
-    <ul className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] sm:gap-6 sm:p-6">
-      {cards.map((card) => (
-        <li key={card.slug} className="@container">
-          <PracticalFile to={linkTo(card)} year={card.year} title="Semester" big={card.number} lines={[card.yearText, papersText(card.count)]} className="aspect-[4/5]" />
-        </li>
+    <div className="grid items-start gap-4 md:grid-cols-2 lg:gap-6">
+      {streams.map(({ slug, name, count, semesters }) => (
+        <section key={slug} className="rounded-3xl border border-line bg-white p-3">
+          <div className="flex items-baseline justify-between gap-4 px-3 pb-4 pt-3">
+            <h2 className="wide text-2xl font-semibold">{name}</h2>
+            <p className="tabular-nums text-ink-2">{papersText(count)}</p>
+          </div>
+          <SemesterTiles cards={semesters} linkTo={(card) => linkTo(slug, card)} />
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }
 
-/** The branches of one semester, in the same ruled grid as their papers. */
 export function BranchCards({ cards, linkTo }) {
   return (
-    <RuledGrid as="ul">
+    <CardGrid as="ul">
       {cards.map((card) => (
         <li key={card.slug} className="grid">
-          <Link to={linkTo(card)} className="group flex min-w-0 flex-col px-4 pb-4 transition-colors duration-150 hover:bg-raised focus-visible:-outline-offset-2 sm:px-6">
-            <span className="flex">{card.code && <CodeFlag>{card.code}</CodeFlag>}</span>
-            <span className="mt-3 flex items-end gap-4">
-              <span className="min-w-0 flex-1">
-                <span className="block break-words text-[22px] font-medium leading-7">{card.name}</span>
-                <span className="block text-[15px] leading-6 tabular-nums text-ink-2">{papersText(card.count)}</span>
-              </span>
-              <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="mb-[3px] shrink-0 transition-transform duration-150 group-hover:translate-x-1" />
+          <Link to={linkTo(card)} className="flex min-w-0 flex-col rounded-2xl border border-line bg-white p-5 transition-colors duration-150 hover:border-blue lg:p-6">
+            {card.code && <span className="mb-3 flex"><Code>{card.code}</Code></span>}
+            <span className="break-words text-xl font-semibold">{card.name}</span>
+            <span className="mt-auto flex items-center justify-between pt-1 tabular-nums text-ink-2">
+              {papersText(card.count)}
+              <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
             </span>
           </Link>
         </li>
       ))}
-    </RuledGrid>
+    </CardGrid>
   );
 }

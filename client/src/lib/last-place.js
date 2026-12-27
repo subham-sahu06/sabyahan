@@ -1,6 +1,6 @@
 const KEY = 'sabyahan.pyq.last-place';
 
-/** The papers page opened last on this device. Storage can be blocked, and then there is simply no shortcut. */
+/** The papers opened last on this device, like ['mid', 'btech', 'sem-3', 'cse']. Storage can be blocked, and then there is simply no shortcut. */
 export function readLastPlace() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -10,9 +10,9 @@ export function readLastPlace() {
   }
 }
 
-export function saveLastPlace(path) {
+export function saveLastPlace(place) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(path));
+    localStorage.setItem(KEY, JSON.stringify(place));
   } catch {
     // Nothing to do. The page works without it.
   }

@@ -1,17 +1,18 @@
-import { CoverTitle, Layout } from '../components/Layout.jsx';
-import { BlankSheet, Button, Message } from '../components/ui.jsx';
+import { Layout, PageBody, PageHead } from '../components/Layout.jsx';
+import { Button, Message } from '../components/ui.jsx';
 import { useTitle } from '../lib/hooks.js';
 
 export function ComingSoon({ name, text }) {
   useTitle(name);
   return (
-    <Layout cover={<CoverTitle text={text}>{name}</CoverTitle>}>
-      <BlankSheet>
-        <Message title="This page is coming soon" text="Notes and PYQ are open already">
-          <Button to="/notes">Go to Notes</Button>
-          <Button look="line" to="/pyq/mid">Go to PYQ</Button>
+    <Layout>
+      <PageHead title={name} text={text} />
+      <PageBody>
+        <Message title="This page is coming soon" text="PYQ and Notes are open already">
+          <Button to="/pyq/mid">Go to PYQ</Button>
+          <Button look="line" to="/notes">Go to Notes</Button>
         </Message>
-      </BlankSheet>
+      </PageBody>
     </Layout>
   );
 }

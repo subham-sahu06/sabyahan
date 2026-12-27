@@ -1,110 +1,133 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router';
-import { Menu, X } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { ChevronRight, Menu, Search, X } from 'lucide-react';
 import { sections } from '../lib/sections.js';
+import { SearchBox } from './SearchBox.jsx';
+import { Button } from './ui.jsx';
 
-/** The black taped back of a file, laced through two eyelets. A small file on a sheet has a small one. */
-export function Spine({ small = false }) {
+/** "You are here", like the dot on a map. It ends the name of the site and marks the open page. */
+export function Dot({ className = 'size-2' }) {
+  return <span aria-hidden="true" className={`inline-block shrink-0 rounded-full bg-blue ${className}`} />;
+}
+
+function Logo() {
   return (
-    <span aria-hidden="true" className={`absolute inset-y-0 left-0 bg-tape ${small ? 'w-4 @min-[250px]:w-5' : 'w-4 lg:w-10'}`}>
-      <svg
-        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${small ? '' : 'hidden lg:block'}`}
-        width={small ? 7 : 16}
-        height={small ? 88 : 200}
-        viewBox="0 0 16 200"
-        fill="none"
-      >
-        <path d="M6.5 8v184M9.5 8v184" stroke="var(--color-raised)" strokeWidth="2" />
-        <circle cx="8" cy="8" r="6" fill="var(--color-tape)" stroke="var(--color-eyelet)" strokeWidth="2.5" />
-        <circle cx="8" cy="192" r="6" fill="var(--color-tape)" stroke="var(--color-eyelet)" strokeWidth="2.5" />
-      </svg>
-    </span>
+    <Link to="/" className="wide -mx-2 flex items-baseline gap-1 rounded-lg px-2 py-2 text-xl font-semibold">
+      SabYahan
+      <Dot />
+    </Link>
   );
 }
 
+const iconButton = 'flex size-11 items-center justify-center rounded-[10px] text-ink';
+
 function TopBar() {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const forAdmin = pathname.startsWith('/admin');
+  // Home and the search page have a big search box of their own.
+  const search = !forAdmin && !['/', '/search'].includes(pathname);
+  const upload = !forAdmin && pathname !== '/notes/upload';
   return (
-    <header>
-      <div className="flex h-16 items-center justify-between">
-        <Link to="/" className="wide -mx-2 rounded px-2 py-2 text-[18px] font-semibold leading-6">
-          SabYahan
-        </Link>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="phone-menu"
-          onClick={() => setOpen(!open)}
-          className="-mr-3 flex h-11 items-center gap-2 rounded px-3 font-medium lg:hidden"
-        >
-          {open ? <X size={18} strokeWidth={1.5} aria-hidden="true" /> : <Menu size={18} strokeWidth={1.5} aria-hidden="true" />}
-          {open ? 'Close' : 'Menu'}
-        </button>
-      </div>
-      {open && (
-        <nav id="phone-menu" aria-label="Pages" className="settle mb-6 border-t border-on-cover/35 lg:hidden">
+    <header className="border-b border-line bg-white lg:sticky lg:top-0 lg:z-20">
+      <div className="wrap flex h-16 items-center lg:h-18">
+        <Logo />
+        <nav aria-label="Pages" className="ml-8 hidden h-full lg:flex xl:ml-12">
           {sections.map((section) => (
-            <NavLink
-              key={section.to}
-              to={section.to}
-              onClick={() => setOpen(false)}
-              className="flex h-12 items-center justify-between border-b border-on-cover/35 text-on-cover aria-[current=page]:text-white"
-            >
-              <span className="font-medium text-white">{section.name}</span>
-              {!section.ready && <span className="text-sm">Coming soon</span>}
+            <NavLink key={section.to} to={section.to} className="group relative flex items-center px-4 font-medium text-ink-2 transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink">
+              {section.name}
+              <Dot className="absolute bottom-3 left-1/2 size-1.5 -translate-x-1/2 opacity-0 group-aria-[current=page]:opacity-100" />
             </NavLink>
           ))}
+        </nav>
+        <div className="ml-auto hidden items-center gap-3 lg:flex">
+          {search && <div className="w-60 xl:w-72"><SearchBox small /></div>}
+          {upload && <Button look="line" to="/notes/upload">Upload notes</Button>}
+        </div>
+        <div className="-mr-3 ml-auto flex lg:hidden">
+          <Link to="/search" aria-label="Search" className={iconButton}>
+            <Search size={20} strokeWidth={1.5} aria-hidden="true" />
+          </Link>
+          <button type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="phone-menu" onClick={() => setOpen(!open)} className={iconButton}>
+            {open ? <X size={20} strokeWidth={1.5} aria-hidden="true" /> : <Menu size={20} strokeWidth={1.5} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav id="phone-menu" aria-label="Pages" className="settle wrap border-t border-line pb-5 lg:hidden">
+          {sections.map((section) => (
+            <NavLink key={section.to} to={section.to} onClick={() => setOpen(false)} className="group flex h-13 items-center gap-2 border-b border-line">
+              <span className="font-medium">{section.name}</span>
+              <Dot className="size-1.5 opacity-0 group-aria-[current=page]:opacity-100" />
+              {!section.ready && <span className="ml-auto text-sm text-ink-3">Coming soon</span>}
+            </NavLink>
+          ))}
+          <Button look="soft" to="/notes/upload" onClick={() => setOpen(false)} className="mt-5 w-full">Upload notes</Button>
         </nav>
       )}
     </header>
   );
 }
 
-function SideNav() {
+function Footer() {
   return (
-    <nav aria-label="Pages" className="hidden h-16 items-center gap-8 border-b border-line px-8 lg:flex xl:px-12">
-      {sections.map((section) => (
-        <NavLink
-          key={section.to}
-          to={section.to}
-          className="flex h-16 items-center border-b-2 border-transparent text-ink-2 transition-colors duration-150 hover:text-ink aria-[current=page]:border-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
-        >
-          {section.name}
-        </NavLink>
-      ))}
-    </nav>
+    <footer className="mt-auto border-t border-line">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-3 py-8">
+        <p className="text-ink-2">Notes kahan? PYQ kahan? Faculty kahan? <span className="font-medium text-ink">Sab yahan.</span></p>
+        <nav aria-label="Pages, again" className="-mx-2 flex flex-wrap">
+          {sections.filter((section) => section.ready).map((section) => (
+            <Link key={section.to} to={section.to} className="flex h-11 items-center rounded-lg px-2 text-ink-2 hover:text-ink">{section.name}</Link>
+          ))}
+          <Link to="/notes/upload" className="flex h-11 items-center rounded-lg px-2 text-ink-2 hover:text-ink">Upload notes</Link>
+        </nav>
+      </div>
+    </footer>
   );
 }
 
-/** An open lab file: the cloth cover on one side, the sheets on the other. On a phone the cover sits on top. `year` picks the cloth. */
-export function Layout({ cover, children, year, home = false }) {
+export function Layout({ children }) {
   return (
-    <div data-year={year} className={`lg:grid lg:min-h-dvh ${home ? 'lg:grid-cols-[minmax(480px,1fr)_minmax(0,1fr)]' : 'lg:grid-cols-[clamp(352px,23vw,440px)_minmax(0,1fr)]'}`}>
-      <a href="#content" className="sr-only z-10 rounded bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+    <div className="flex min-h-dvh flex-col">
+      <a href="#content" className="sr-only z-30 rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
-      <div className="on-cover cloth relative pl-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:pl-10">
-        <Spine />
-        <div className={`mx-auto flex max-w-2xl flex-col px-4 pb-6 sm:px-6 lg:min-h-full lg:pb-10 ${home ? 'lg:px-12' : 'lg:px-6 xl:px-8'}`}>
-          <TopBar />
-          {cover}
-        </div>
-      </div>
-      <div className="min-w-0">
-        {!home && <SideNav />}
-        <main id="content" tabIndex={-1} className={`mx-auto max-w-2xl px-4 pb-16 pt-6 outline-none sm:px-6 lg:mx-0 ${home ? 'lg:max-w-none lg:p-0' : 'lg:max-w-[1840px] lg:px-8 lg:pt-10 xl:px-12'}`}>
+      <TopBar />
+      <main id="content" tabIndex={-1} className="outline-none lg:scroll-mt-18">{children}</main>
+      <Footer />
+    </div>
+  );
+}
+
+/** The band on top of a page: the way back, the name of the page with its `sign`, and a switch or button on the right. */
+export function PageHead({ title, text, back = [], sign, children }) {
+  return (
+    <div className="bg-tint-1">
+      <div className="wrap py-6 lg:py-10">
+        {back.length > 0 && (
+          <nav aria-label="Way back" className="-mx-2 -mt-2 mb-1 flex flex-wrap items-center lg:mb-2">
+            {back.map(({ to, name }) => (
+              <span key={to} className="flex items-center">
+                <Link to={to} className="flex h-11 items-center rounded-lg px-2 text-ink-2 transition-colors duration-150 hover:text-ink">{name}</Link>
+                <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" className="text-ink-2" />
+              </span>
+            ))}
+          </nav>
+        )}
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <div className="flex min-w-0 items-start gap-4 lg:items-center lg:gap-6">
+            {sign}
+            <div className="min-w-0">
+              <h1 className="wide break-words text-2xl font-semibold lg:text-3xl">{title}</h1>
+              {text && <p className="mt-1 text-ink-2 lg:text-lg">{text}</p>}
+            </div>
+          </div>
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );
 }
 
-export function CoverTitle({ children, text }) {
-  return (
-    <div className="mb-5 mt-1 lg:mb-8 lg:mt-8">
-      <h1 className="wide break-words text-[28px] font-medium leading-[1.25] lg:text-[clamp(28px,1.9vw,36px)]">{children}</h1>
-      {text && <p className="mt-2 text-on-cover">{text}</p>}
-    </div>
-  );
+export function PageBody({ className = '', ...props }) {
+  return <div className={`wrap pb-16 pt-6 lg:pb-24 lg:pt-10 ${className}`} {...props} />;
 }

@@ -1,9 +1,9 @@
 export const FIELDS = [
-  { name: 'stream', label: 'Stream' },
-  { name: 'branch', label: 'Branch' },
-  { name: 'subject', label: 'Subject' },
-  { name: 'subjectCode', label: 'Subject code' },
-  { name: 'semester', label: 'Semester' },
+  { name: 'stream', label: 'Stream', all: 'All streams' },
+  { name: 'branch', label: 'Branch', all: 'All branches' },
+  { name: 'subject', label: 'Subject', all: 'All subjects', wide: true },
+  { name: 'subjectCode', label: 'Subject code', all: 'All subject codes' },
+  { name: 'semester', label: 'Semester', all: 'All semesters' },
 ];
 
 const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;

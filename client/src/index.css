@@ -1,24 +1,38 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/anek-latin/wdth.css';
 
-/* Printed in black, filled in blue: "ink" is the site talking, "pen" is what a person filled in. */
+/* One blue, the colour of the "you are here" dot on a map. Everything around it stays white and grey. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-sheet: #f5f4f4;
-  --color-raised: #ebe8e8;
-  --color-ink: #1d1718;
-  --color-ink-hover: #3a3133;
-  --color-ink-2: #564c4e;
-  --color-ink-3: #716668;
-  --color-line: #dbd6d7;
-  --color-cover: #6b1a2c;
-  --color-cover-2: #82293d;
-  --color-on-cover: #e3bfc6;
-  --color-tape: #1b0f12;
-  --color-eyelet: #a58d92;
-  --color-pen: #1b3fa6;
+  --color-mist: #f5f7fb;
+  --color-line: #e1e5ed;
+  --color-line-2: #c4cad6;
+  --color-edge: #8b92a1;
+  --color-ink: #141821;
+  --color-ink-2: #4a5160;
+  --color-ink-3: #656c7b;
+  --color-blue: #1f4bdb;
+  --color-blue-dark: #183aad;
+  --color-blue-soft: #7088d8;
+  --color-tint-1: #edf2ff;
+  --color-tint-2: #dce6ff;
+  --color-tint-3: #c9d8ff;
+  --color-tint-4: #b5c9ff;
   --color-red: #b3261e;
+
+  --text-sm: 15px;
+  --text-sm--line-height: 22px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 22px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 34px;
+  --text-3xl: 36px;
+  --text-3xl--line-height: 42px;
 
   --font-sans: 'Anek Latin Variable', system-ui, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -26,7 +40,7 @@
 
 @layer base {
   html {
-    background: var(--color-sheet);
+    background: var(--color-white);
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
   }
@@ -43,14 +57,11 @@
     cursor: default;
   }
   :focus-visible {
-    outline: 2px solid var(--color-pen);
+    outline: 2px solid var(--color-blue);
     outline-offset: 2px;
   }
-  .on-cover :focus-visible {
-    outline-color: #ffffff;
-  }
-  .on-cover .label-paper :focus-visible {
-    outline-color: var(--color-pen);
+  .bg-blue :focus-visible {
+    outline-color: var(--color-white);
   }
   h1,
   h2,
@@ -59,89 +70,54 @@
   }
 }
 
-/* Each year of college has its own cloth, so the colour alone tells which file is open. The 1st year keeps the wine. */
-[data-year='2'] {
-  --color-cover: #1d3557;
-  --color-cover-2: #294873;
-  --color-on-cover: #bfd0e8;
-  --color-tape: #0c141f;
-  --color-eyelet: #8696ad;
-}
-[data-year='3'] {
-  --color-cover: #77401a;
-  --color-cover-2: #8d5128;
-  --color-on-cover: #f0d8c1;
-  --color-tape: #1c1008;
-  --color-eyelet: #b09a86;
-}
-[data-year='4'] {
-  --color-cover: #29292e;
-  --color-cover-2: #3a3a41;
-  --color-on-cover: #cfcfd6;
-  --color-tape: #0d0d0f;
-  --color-eyelet: #8e8e97;
-}
-
 @utility wide {
-  font-stretch: 118%;
-}
-@utility narrow {
-  font-stretch: 84%;
+  font-stretch: 116%;
 }
 
-/* The cover is book cloth, the kind a project report is bound in */
-@utility cloth {
-  background: var(--color-cover) url('./assets/cloth.svg');
-}
-
-@utility blank-lines {
-  background-image: repeating-linear-gradient(transparent 0 39px, var(--color-line) 39px 40px);
-}
-
-/* A pasted label: white paper with a printed border just inside its edge */
-@utility label-paper {
-  background: var(--color-white);
-  color: var(--color-ink);
-  border-radius: 6px;
-  padding: 6px;
-  & > * {
-    border: 1px solid var(--color-ink);
-    border-radius: 2px;
+/* The same left and right edge for the top bar, every page and the footer */
+@utility wrap {
+  width: 100%;
+  max-width: 1304px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @variant sm {
+    padding-inline: 24px;
+  }
+  @variant lg {
+    padding-inline: 32px;
   }
 }
 
-/* What a person fills in sits on a ruled line, in ballpoint blue */
-@utility filled {
+/* Every box a person types into or chooses from */
+@utility control {
   appearance: none;
   width: 100%;
   min-width: 0;
   height: 44px;
-  background: transparent;
-  color: var(--color-pen);
-  font-weight: 500;
-  border-radius: 0;
-  border-bottom: 1px solid var(--color-ink-3);
+  padding-inline: 12px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  border: 1px solid var(--color-edge);
+  border-radius: 10px;
   text-overflow: ellipsis;
   transition: border-color 150ms var(--ease-out);
   &::placeholder {
     color: var(--color-ink-3);
-    font-weight: 400;
     opacity: 1;
   }
   &:hover {
     border-color: var(--color-ink);
   }
-  &:focus {
-    outline: none;
-    border-color: var(--color-pen);
-    box-shadow: 0 1px 0 var(--color-pen);
+  &:focus-visible {
+    border-color: var(--color-blue);
+    outline: 2px solid var(--color-blue);
+    outline-offset: -1px;
   }
   &[aria-invalid='true'] {
     border-color: var(--color-red);
   }
-  & option {
-    color: var(--color-ink);
-    background: var(--color-white);
+  &::-webkit-search-cancel-button {
+    display: none;
   }
 }
 

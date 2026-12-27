@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Search } from 'lucide-react';
 
-/** `narrow` puts the button under the line on a laptop, where the cover beside the sheets has less room. */
-export function SearchBox({ initial = '', narrow = false }) {
+/** The big one is on Home and on the search page, the small one in the top bar of every other page. */
+export function SearchBox({ initial = '', small = false }) {
   const [text, setText] = useState(initial);
   const navigate = useNavigate();
+  const id = small ? 'top-search' : 'site-search';
 
   function submit(event) {
     event.preventDefault();
@@ -14,28 +15,29 @@ export function SearchBox({ initial = '', narrow = false }) {
   }
 
   return (
-    <form role="search" onSubmit={submit} className="label-paper">
-      <div className="px-3 pb-4 pt-3 sm:px-4">
-        <label htmlFor="site-search" className="block text-sm leading-5">
-          Subject, code or name
-        </label>
-        <div className={`flex items-end gap-3 ${narrow ? 'lg:flex-col lg:items-stretch lg:gap-4' : ''}`}>
-          <input
-            id="site-search"
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            maxLength={100}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            className="filled text-[18px] [&::-webkit-search-cancel-button]:hidden"
-          />
-          <button type="submit" className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-ink px-4 font-medium text-white transition-colors duration-150 hover:bg-ink-hover">
-            <Search size={18} strokeWidth={1.5} aria-hidden="true" />
-            Search
-          </button>
-        </div>
-      </div>
+    <form role="search" onSubmit={submit} className="relative">
+      <label htmlFor={id} className="sr-only">Search by subject, code or name</label>
+      <input
+        id={id}
+        type="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        maxLength={100}
+        placeholder="Subject, code or name"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        className={`control ${small ? 'border-line-2 pr-11' : 'h-14 rounded-[14px] pl-4 pr-32 text-lg'}`}
+      />
+      {small ? (
+        <button type="submit" aria-label="Search" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-[10px] text-ink-2 hover:text-ink">
+          <Search size={18} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      ) : (
+        <button type="submit" className="absolute inset-y-1.5 right-1.5 flex items-center gap-2 rounded-lg bg-blue px-4 font-medium text-white transition-colors duration-150 hover:bg-blue-dark">
+          <Search size={18} strokeWidth={1.5} aria-hidden="true" />
+          Search
+        </button>
+      )}
     </form>
   );
 }

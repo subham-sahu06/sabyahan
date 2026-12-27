@@ -39,7 +39,7 @@ export function NoteFields({ values, errors, onChange, combinations = [], own = 
   return (
     <>
       <FormPart title="About the notes">
-        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-6">
+        <div className="grid gap-x-6 gap-y-6 sm:grid-cols-6">
           <TextField label="Stream" className="sm:col-span-3" hint="Like B.Tech or BCA" maxLength={40} suggestions={optionsFor(combinations, values, 0)} {...field('stream')} />
           <TextField label="Branch" className="sm:col-span-3" hint="Like CSE or Mechanical" maxLength={60} suggestions={optionsFor(combinations, values, 1)} {...field('branch')} />
           <TextField label="Subject" className="sm:col-span-4" maxLength={100} suggestions={optionsFor(combinations, values, 2)} {...field('subject')} />
@@ -49,7 +49,7 @@ export function NoteFields({ values, errors, onChange, combinations = [], own = 
         </div>
       </FormPart>
       <FormPart title="Shared by">
-        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
           <TextField label={own ? 'Your name' : 'Name'} hint="Shown next to the notes" maxLength={60} autoComplete="name" {...field('contributorName')} />
           <TextField label={own ? 'Your branch' : 'Their branch'} maxLength={60} {...field('contributorBranch')} />
         </div>

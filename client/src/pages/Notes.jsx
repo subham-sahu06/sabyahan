@@ -1,8 +1,8 @@
 import { useSearchParams } from 'react-router';
-import { ChoiceLabel } from '../components/ChoiceLabel.jsx';
-import { CoverTitle, Layout } from '../components/Layout.jsx';
+import { FilterBar } from '../components/FilterBar.jsx';
+import { Layout, PageBody, PageHead } from '../components/Layout.jsx';
 import { NoteList } from '../components/NoteList.jsx';
-import { Button, LoadError, LoadingLines, Message, Sheet, SheetHead } from '../components/ui.jsx';
+import { Button, LoadError, Loading, Message } from '../components/ui.jsx';
 import { query } from '../lib/api.js';
 import { useApi, usePagedNotes, useTitle } from '../lib/hooks.js';
 import { FIELDS, optionsFor, pick } from '../lib/note-options.js';
@@ -22,7 +22,7 @@ export function Notes() {
 
   function results() {
     if (list.error) return <LoadError error={list.error} retry={() => { list.retry(); options.retry(); }} />;
-    if (!list.data) return <LoadingLines />;
+    if (!list.data) return <Loading />;
     if (!total && anyPicked && !list.loading) {
       return (
         <Message title="No notes for this yet" text="Try a different subject, or be the first to share notes for this one">
@@ -40,44 +40,38 @@ export function Notes() {
     }
     return (
       <div className={`transition-opacity duration-150 ${list.loading ? 'opacity-50' : ''}`}>
-        <SheetHead title={<span role="status" className="tabular-nums">{total === 1 ? '1 note' : `${total} notes`}</span>}>
-          <Button look="line" to="/notes/upload">Upload your notes</Button>
-        </SheetHead>
         <NoteList notes={list.notes} />
-        {(list.hasMore || list.moreError) && (
-          <div className="border-t border-line px-4 py-6 sm:px-6">
-            {list.moreError && <p role="alert" className="mb-4 text-red">{list.moreError.message}</p>}
-            {list.hasMore && (
-              <Button look="line" className="w-full" disabled={list.loadingMore} onClick={list.loadMore}>
-                {list.loadingMore ? 'Loading' : 'Show more notes'}
-              </Button>
-            )}
-          </div>
+        {list.moreError && <p role="alert" className="mt-6 text-red">{list.moreError.message}</p>}
+        {list.hasMore && (
+          <Button look="line" className="mt-6 w-full" disabled={list.loadingMore} onClick={list.loadMore}>
+            {list.loadingMore ? 'Loading' : 'Show more notes'}
+          </Button>
         )}
       </div>
     );
   }
 
   return (
-    <Layout
-      cover={
-        <>
-          <CoverTitle>Notes</CoverTitle>
-          <ChoiceLabel
-            title="Find notes"
-            fields={FIELDS.map((field, index) => ({
-              ...field,
-              options: optionsFor(combinations, picked, index).map((value) => ({ value, label: value })),
-            }))}
-            picked={picked}
-            disabled={!options.data}
-            onPick={(name, value) => choose(pick(combinations, picked, FIELDS.findIndex((field) => field.name === name), value))}
-            onClear={() => choose({})}
-          />
-        </>
-      }
-    >
-      <Sheet>{results()}</Sheet>
+    <Layout>
+      <PageHead title="Notes" text="Shared by students, checked by the admin">
+        {/* A laptop has the same button in the top bar. */}
+        <Button to="/notes/upload" className="lg:hidden">Upload your notes</Button>
+      </PageHead>
+      <PageBody>
+        <FilterBar
+          title="Find notes"
+          fields={FIELDS.map((field, index) => ({
+            ...field,
+            options: optionsFor(combinations, picked, index).map((value) => ({ value, label: field.name === 'semester' ? `Semester ${value}` : value })),
+          }))}
+          picked={picked}
+          disabled={!options.data}
+          onPick={(name, value) => choose(pick(combinations, picked, FIELDS.findIndex((field) => field.name === name), value))}
+          onClear={() => choose({})}
+        />
+        <p role="status" className="sr-only">{list.data && !list.loading && (total === 1 ? '1 note' : `${total} notes`)}</p>
+        {results()}
+      </PageBody>
     </Layout>
   );
 }

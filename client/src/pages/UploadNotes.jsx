@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { checkFile, FilePicker } from '../components/FilePicker.jsx';
-import { CoverTitle, Layout } from '../components/Layout.jsx';
+import { Layout, PageBody, PageHead } from '../components/Layout.jsx';
 import { emptyNote, NoteFields } from '../components/NoteFields.jsx';
-import { Button, FormEnd, FormPart, Message, Sheet } from '../components/ui.jsx';
+import { Button, FormEnd, FormPart, Message, Panel } from '../components/ui.jsx';
 import { sendForm } from '../lib/api.js';
 import { useApi, useTitle } from '../lib/hooks.js';
 
@@ -73,8 +73,9 @@ export function UploadNotes() {
   }
 
   return (
-    <Layout cover={<CoverTitle text="The admin checks every PDF first. After that it goes live in Notes with your name on it.">Upload your notes</CoverTitle>}>
-      <Sheet>
+    <Layout>
+      <PageHead title="Upload your notes" text="The admin checks every PDF first. After that it goes live in Notes with your name on it." />
+      <PageBody>
         {sent ? (
           <div role="status">
             <Message title="Your notes are with the admin" text={`${sent} will show up in Notes once it is approved. You do not need to do anything else.`}>
@@ -83,37 +84,39 @@ export function UploadNotes() {
             </Message>
           </div>
         ) : (
-          <form ref={form} noValidate onSubmit={submit}>
-            <FormPart title="Your PDF">
-              <FilePicker
-                file={file}
-                error={errors.file}
-                onPick={(picked) => {
-                  setFile(picked);
-                  setProblem('');
-                  setErrors({ ...errors, file: checkFile(picked) });
+          <Panel>
+            <form ref={form} noValidate onSubmit={submit}>
+              <FormPart title="Your PDF">
+                <FilePicker
+                  file={file}
+                  error={errors.file}
+                  onPick={(picked) => {
+                    setFile(picked);
+                    setProblem('');
+                    setErrors({ ...errors, file: checkFile(picked) });
+                  }}
+                />
+              </FormPart>
+              <NoteFields
+                own
+                values={values}
+                errors={errors}
+                combinations={options.data?.combinations}
+                onChange={(next, name) => {
+                  setValues(next);
+                  setErrors({ ...errors, [name]: null });
                 }}
               />
-            </FormPart>
-            <NoteFields
-              own
-              values={values}
-              errors={errors}
-              combinations={options.data?.combinations}
-              onChange={(next, name) => {
-                setValues(next);
-                setErrors({ ...errors, [name]: null });
-              }}
-            />
-            <FormEnd problem={problem}>
-              <Button type="submit" disabled={sending} className="w-full sm:w-auto sm:min-w-56">
-                {!sending && 'Send for checking'}
-                {sending && (progress < 100 ? `Uploading ${progress}%` : 'Saving')}
-              </Button>
-            </FormEnd>
-          </form>
+              <FormEnd problem={problem}>
+                <Button type="submit" disabled={sending} className="w-full sm:w-auto sm:min-w-56">
+                  {!sending && 'Send for checking'}
+                  {sending && (progress < 100 ? `Uploading ${progress}%` : 'Saving')}
+                </Button>
+              </FormEnd>
+            </form>
+          </Panel>
         )}
-      </Sheet>
+      </PageBody>
     </Layout>
   );
 }

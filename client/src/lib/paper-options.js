@@ -1,8 +1,8 @@
 /** The dropdowns that narrow down a list of papers, in the order they appear there and in the address. */
 export const PAPER_FIELDS = [
-  { name: 'subject', label: 'Subject name' },
-  { name: 'code', label: 'Subject code' },
-  { name: 'year', label: 'Exam year' },
+  { name: 'subject', label: 'Subject name', all: 'All subjects' },
+  { name: 'code', label: 'Subject code', all: 'All subject codes' },
+  { name: 'year', label: 'Exam year', all: 'All exam years' },
 ];
 const names = PAPER_FIELDS.map(({ name }) => name);
 
@@ -15,7 +15,7 @@ export const slugOf = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '
 
 export const isBTech = (stream) => slugOf(stream) === 'btech';
 
-/** Every B.Tech branch studies the same subjects in semester 1 and 2, so those papers share one file. */
+/** Every B.Tech branch studies the same subjects in semester 1 and 2, so those papers share one card. */
 export const isFirstYear = ({ stream, semester }) => isBTech(stream) && Number(semester) >= 1 && Number(semester) <= 2;
 export const FIRST_YEAR = '1st-year';
 
@@ -43,6 +43,8 @@ export function sharedText(paper) {
   return `Same for ${paper.branches.length > 3 ? `${paper.branches.length} branches` : paper.branches.join(', ')}`;
 }
 
+export const papersText = (count) => (count === 1 ? '1 paper' : `${count} papers`);
+
 export function timeText(minutes) {
   const hours = Math.floor(minutes / 60);
   return [hours && `${hours} hr`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
@@ -54,7 +56,7 @@ export const marksText = ({ maxMarks, minutes }) =>
 
 const YEARS = ['1st', '2nd', '3rd', '4th', '5th'];
 /** Semester 5 is in the 3rd year. */
-export const yearOf = (semester) => Math.ceil(Number(semester) / 2);
+const yearOf = (semester) => Math.ceil(Number(semester) / 2);
 const yearText = (semester) => `${YEARS[yearOf(semester) - 1]} year`;
 
 /** "Semester 5 (3rd year)" */
@@ -71,7 +73,8 @@ export function streamCards(papers) {
     card.count += 1;
     cards.set(slug, card);
   }
-  return [...cards.values()].sort((a, b) => compare(a.name, b.name));
+  // Most students are in B.Tech, so it comes first. The others follow by name.
+  return [...cards.values()].sort((a, b) => isBTech(b.name) - isBTech(a.name) || compare(a.name, b.name));
 }
 
 /** The papers at the end of a path. A step that is not chosen yet does not narrow them down. */
@@ -83,7 +86,7 @@ export const papersAt = (papers, stream, semester, branch) =>
       (!branch || paper.branches.some((code) => slugOf(code) === branch)),
   );
 
-/** One file for each semester that has papers in this list. A new semester shows up with its first paper. */
+/** One card for each semester that has papers in this list. A new semester shows up with its first paper. */
 export function semesterCards(papers, stream) {
   const cards = new Map();
   for (const paper of papersAt(papers, stream)) {

@@ -15,12 +15,12 @@ const fileSize = (bytes) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(byt
 export function FilePicker({ file, error, onPick, title = 'Your PDF', empty = 'PDF, up to 20 MB', action = 'Choose PDF' }) {
   return (
     <div>
-      <div className={`relative flex min-h-20 items-center gap-4 rounded-md border bg-white px-4 py-3 transition-colors duration-150 hover:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pen ${error ? 'border-red' : 'border-ink-3'}`}>
+      <div className={`relative flex min-h-20 items-center gap-4 rounded-xl border border-dashed bg-mist px-4 py-3 transition-colors duration-150 hover:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue ${error ? 'border-red' : 'border-edge'}`}>
         <div className="min-w-0 flex-1">
-          <p className={`truncate ${file ? 'font-medium text-pen' : 'text-ink-2'}`}>{file ? file.name : empty}</p>
-          {file && <p className="text-sm leading-5 text-ink-3">{fileSize(file.size)}</p>}
+          <p className={`truncate ${file ? 'font-medium' : 'text-ink-2'}`}>{file ? file.name : empty}</p>
+          {file && <p className="text-sm text-ink-3">{fileSize(file.size)}</p>}
         </div>
-        <span aria-hidden="true" className="flex h-11 shrink-0 items-center rounded-md border border-ink-3 px-4 font-medium">
+        <span aria-hidden="true" className="flex h-11 shrink-0 items-center rounded-[10px] border border-line bg-white px-5 font-medium">
           {file ? 'Change' : action}
         </span>
         <input

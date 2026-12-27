@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { api } from '../lib/api.js';
 import { useApi } from '../lib/hooks.js';
-import { branchText, marksText, PART_NAMES, yearOf } from '../lib/paper-options.js';
-import { AdminCover } from './AdminCover.jsx';
-import { Layout } from './Layout.jsx';
+import { branchText, marksText, papersText, PART_NAMES } from '../lib/paper-options.js';
+import { AdminHead } from './AdminHead.jsx';
+import { Layout, PageBody } from './Layout.jsx';
 import { PaperForm } from './PaperForm.jsx';
-import { Button, LoadError, LoadingLines, Message, Sheet, SheetHead } from './ui.jsx';
+import { Code } from './SubjectGrid.jsx';
+import { Button, ListHead, LoadError, Loading, Message, Panel, Switch } from './ui.jsx';
 
 function PaperRow({ paper, branchNames, onChange, onDeleted, onLoggedOut }) {
   const [confirming, setConfirming] = useState(false);
@@ -29,12 +30,12 @@ function PaperRow({ paper, branchNames, onChange, onDeleted, onLoggedOut }) {
   }
 
   return (
-    <li data-year={yearOf(paper.semester)} className="px-4 py-5 sm:px-6">
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-        <p className="wide w-24 text-[17px] font-semibold tabular-nums leading-6 text-cover">{paper.subjectCode}</p>
+    <li className="px-4 py-5 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <p className="w-28"><Code>{paper.subjectCode}</Code></p>
         <div className="min-w-0 grow basis-72">
-          <h3 className="break-words text-[18px] font-medium leading-6">{paper.subject}</h3>
-          <p className="flex flex-wrap gap-x-4 text-[15px] leading-6 text-ink-2">
+          <h3 className="break-words text-lg font-semibold">{paper.subject}</h3>
+          <p className="flex flex-wrap gap-x-4 text-sm text-ink-2">
             <span className="font-medium text-ink">{paper.examYear}</span>
             <span>Semester {paper.semester}</span>
             <span>{branchText(paper, branchNames)}</span>
@@ -43,7 +44,7 @@ function PaperRow({ paper, branchNames, onChange, onDeleted, onLoggedOut }) {
           </p>
         </div>
         {!confirming && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             <Button look="line" href={`/api/papers/${paper.id}/view`} target="_blank" rel="noreferrer" aria-label={`Open PDF, ${about}`}>Open PDF</Button>
             <Button look="line" onClick={onChange} aria-label={`Change ${about}`}>Change</Button>
             <Button look="danger" onClick={() => setConfirming(true)} aria-label={`Delete ${about}`}>Delete</Button>
@@ -107,12 +108,10 @@ export function AdminPapers({ username, onLoggedOut }) {
 
   function body() {
     if (error) return <LoadError error={error} retry={retry} />;
-    if (!data) return <LoadingLines />;
+    if (!data) return <Loading cards={1} className="" />;
     if (!part) {
       return (
-        <Message title="Mid Semester or End Semester?" text="Choose a list first. A new paper goes into the list you open">
-          {Object.entries(PART_NAMES).map(([key, name]) => <Button key={key} look="line" to={`/admin/pyq/${key}`}>{name}</Button>)}
-        </Message>
+        <Message title="Mid Semester or End Semester?" text="Choose a list first. A new paper goes into the list you open" />
       );
     }
     if (editing) {
@@ -132,18 +131,20 @@ export function AdminPapers({ username, onLoggedOut }) {
     }
     return (
       <>
-        <SheetHead title={PART_NAMES[part]} note={notice && <span role="status" className="settle block font-medium text-ink">{notice}</span>}>
-          <div className="flex items-center gap-6">
-            <p className="tabular-nums text-ink-2">{found.length === 1 ? '1 paper' : `${found.length} papers`}</p>
+        <ListHead title={`${PART_NAMES[part]}, ${papersText(found.length)}`}>
+          <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+            <input type="search" aria-label={`Find in ${PART_NAMES[part]}`} placeholder="Find a paper" autoComplete="off" value={words} onChange={(event) => setWords(event.target.value)} className="control sm:w-72" />
             <Button onClick={() => open({ part, paper: null })}>Add a paper</Button>
           </div>
-        </SheetHead>
+        </ListHead>
         {found.length ? (
-          <ul className="divide-y divide-line">
-            {found.map((paper) => (
-              <PaperRow key={paper.id} paper={paper} branchNames={data.branchNames} onChange={() => open({ part, paper })} onDeleted={() => done(`Deleted ${paper.subject}, ${PART_NAMES[paper.part]} ${paper.examYear}`, paper)} onLoggedOut={onLoggedOut} />
-            ))}
-          </ul>
+          <Panel>
+            <ul className="divide-y divide-line">
+              {found.map((paper) => (
+                <PaperRow key={paper.id} paper={paper} branchNames={data.branchNames} onChange={() => open({ part, paper })} onDeleted={() => done(`Deleted ${paper.subject}, ${PART_NAMES[paper.part]} ${paper.examYear}`, paper)} onLoggedOut={onLoggedOut} />
+              ))}
+            </ul>
+          </Panel>
         ) : (
           <Message
             title={wanted.length ? 'No paper matches' : `No ${PART_NAMES[part]} papers yet`}
@@ -154,37 +155,22 @@ export function AdminPapers({ username, onLoggedOut }) {
     );
   }
 
+  const parts = Object.entries(PART_NAMES).map(([key, name]) => ({
+    key,
+    name,
+    to: `/admin/pyq/${key}`,
+    open: key === part,
+    count: data ? inPart(key).length : null,
+    onClick: () => { setForm(null); setNotice(''); },
+  }));
   return (
-    <Layout
-      cover={
-        <AdminCover title="Papers" username={username} onLoggedOut={onLoggedOut}>
-          <div className="label-paper">
-            <nav aria-label="Lists" className="px-3 py-1 sm:px-4">
-              {Object.entries(PART_NAMES).map(([key, name]) => (
-                <NavLink
-                  key={key}
-                  to={`/admin/pyq/${key}`}
-                  onClick={() => { setForm(null); setNotice(''); }}
-                  className="flex h-12 items-center justify-between border-b border-line transition-colors duration-150 last:border-b-0 hover:text-pen aria-[current=page]:font-medium aria-[current=page]:text-pen"
-                >
-                  {name}
-                  <span className="tabular-nums">{data && inPart(key).length}</span>
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-          {part && !editing && (
-            <div className="label-paper mt-3">
-              <div className="px-3 pb-4 pt-3 sm:px-4">
-                <label htmlFor="paper-search" className="block text-[15px] leading-5">Find in {PART_NAMES[part]}</label>
-                <input id="paper-search" type="search" autoComplete="off" value={words} onChange={(event) => setWords(event.target.value)} className="filled" />
-              </div>
-            </div>
-          )}
-        </AdminCover>
-      }
-    >
-      <Sheet>{body()}</Sheet>
+    <Layout>
+      <AdminHead title="Papers" username={username} onLoggedOut={onLoggedOut} />
+      <PageBody>
+        <Switch label="Lists" items={parts} className="mb-8 lg:w-fit" />
+        {notice && <p role="status" className="settle mb-6 rounded-xl bg-tint-1 px-4 py-3 font-medium text-blue-dark">{notice}</p>}
+        {body()}
+      </PageBody>
     </Layout>
   );
 }
