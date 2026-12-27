@@ -23,28 +23,30 @@ export function Home() {
         </div>
       }
     >
-      <nav aria-label="Pages">
-        <ul className="lg:border-t lg:border-ink">
-          {sections.map((section) => (
-            <li key={section.to} className="border-b border-line">
-              <Link to={section.to} className="group flex min-h-[72px] items-center gap-4 py-3 lg:min-h-28">
-                <span className="min-w-0 flex-1">
-                  <span className="wide block text-[22px] font-medium leading-7 lg:text-[28px] lg:leading-9">{section.name}</span>
-                  <span className="block text-[15px] leading-5 text-ink-2 lg:text-base lg:leading-6">{section.text}</span>
-                </span>
-                {section.ready ? (
-                  <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0 transition-transform duration-150 group-hover:translate-x-1" />
-                ) : (
-                  <span className="shrink-0 text-sm text-ink-3">Coming soon</span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-ink-2">Have good notes? Share them with your juniors</p>
-        <Button look="line" to="/notes/upload">Upload your notes</Button>
+      <div className="lg:grid lg:min-h-dvh lg:auto-rows-fr lg:grid-cols-2">
+        <nav aria-label="Pages" className="contents">
+          <ul className="contents">
+            {sections.map((section) => (
+              <li key={section.to} className={`grid border-b border-line lg:nth-[n+5]:border-b-0 lg:odd:border-r ${section.ready ? 'lg:bg-white' : ''}`}>
+                <Link to={section.to} className="group flex min-h-[72px] items-center gap-4 py-3 transition-colors duration-150 focus-visible:-outline-offset-2 lg:flex-col lg:items-stretch lg:justify-between lg:p-8 lg:hover:bg-raised xl:p-10">
+                  <span className="min-w-0 flex-1">
+                    <span className="wide block text-[22px] font-medium leading-7 lg:text-[clamp(28px,2.2vw,40px)] lg:leading-[1.2]">{section.name}</span>
+                    <span className="block text-[15px] leading-5 text-ink-2 lg:mt-2 lg:text-[17px] lg:leading-6">{section.text}</span>
+                  </span>
+                  {section.ready ? (
+                    <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0 transition-transform duration-150 group-hover:translate-x-1 lg:-ml-1.5 lg:size-7" />
+                  ) : (
+                    <span className="shrink-0 text-sm text-ink-3 lg:text-[15px]">Coming soon</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 lg:mt-0 lg:flex-col lg:flex-nowrap lg:items-start lg:p-8 xl:p-10">
+          <p className="text-ink-2 lg:text-[17px]">Have good notes? Share them with your juniors</p>
+          <Button look="line" to="/notes/upload">Upload your notes</Button>
+        </div>
       </div>
     </Layout>
   );

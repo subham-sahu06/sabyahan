@@ -1,6 +1,5 @@
-/** The dropdowns on a branch's papers page, in the order they appear there and in the address. */
+/** The dropdowns that narrow down a list of papers, in the order they appear there and in the address. */
 export const PAPER_FIELDS = [
-  { name: 'semester', label: 'Semester' },
   { name: 'subject', label: 'Subject name' },
   { name: 'code', label: 'Subject code' },
   { name: 'year', label: 'Exam year' },
@@ -16,11 +15,11 @@ export const slugOf = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '
 
 export const isBTech = (stream) => slugOf(stream) === 'btech';
 
-/** Every B.Tech branch studies the same subjects in semester 1 and 2, so those papers share one card. */
+/** Every B.Tech branch studies the same subjects in semester 1 and 2, so those papers share one file. */
 export const isFirstYear = ({ stream, semester }) => isBTech(stream) && Number(semester) >= 1 && Number(semester) <= 2;
 export const FIRST_YEAR = '1st-year';
 
-const cardSlugs = (paper) => (isFirstYear(paper) ? [FIRST_YEAR] : paper.branches.map(slugOf));
+const semesterSlug = (paper) => (isFirstYear(paper) ? FIRST_YEAR : `sem-${paper.semester}`);
 
 /** "CAI - CSE (AI & ML)" without its short code in front. */
 const shortName = (code, branchNames) => {
@@ -28,11 +27,20 @@ const shortName = (code, branchNames) => {
   return full.startsWith(`${code} - `) ? full.slice(code.length + 3) : full;
 };
 
+const forEveryone = (paper) => paper.allBranches || paper.branches.includes('ALL');
+
 /** Who a paper is for: "B.Tech, all branches", "B.Sc Agriculture" or "B.Tech CSE, CST". */
 export function branchText(paper, branchNames) {
-  if (paper.allBranches || paper.branches.includes('ALL')) return `${paper.stream}, all branches`;
+  if (forEveryone(paper)) return `${paper.stream}, all branches`;
   if (paper.branches.length === 1) return `${paper.stream} ${shortName(paper.branches[0], branchNames)}`;
   return `${paper.stream} ${paper.branches.join(', ')}`;
+}
+
+/** The same on a branch's own page, where only a shared paper needs a word about it. */
+export function sharedText(paper) {
+  if (forEveryone(paper)) return 'All branches';
+  if (paper.branches.length === 1) return '';
+  return `Same for ${paper.branches.length > 3 ? `${paper.branches.length} branches` : paper.branches.join(', ')}`;
 }
 
 export function timeText(minutes) {
@@ -44,10 +52,13 @@ export function timeText(minutes) {
 export const marksText = ({ maxMarks, minutes }) =>
   [maxMarks && `${maxMarks} marks`, minutes && timeText(minutes)].filter(Boolean).join(', ');
 
-const YEARS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+const YEARS = ['1st', '2nd', '3rd', '4th', '5th'];
+/** Semester 5 is in the 3rd year. */
+export const yearOf = (semester) => Math.ceil(Number(semester) / 2);
+const yearText = (semester) => `${YEARS[yearOf(semester) - 1]} year`;
 
 /** "Semester 5 (3rd year)" */
-export const semesterText = (semester) => `Semester ${semester} (${YEARS[Math.ceil(Number(semester) / 2) - 1]} year)`;
+export const semesterText = (semester) => `Semester ${semester} (${yearText(semester)})`;
 
 export const pyqPath = (part, ...slugs) => ['/pyq', part, ...slugs.filter(Boolean).map(encodeURIComponent)].join('/');
 
@@ -63,16 +74,33 @@ export function streamCards(papers) {
   return [...cards.values()].sort((a, b) => compare(a.name, b.name));
 }
 
-/** One card for each branch of a stream that has papers in this list, with 1st year in front for B.Tech. A shared paper counts in each of its branches. */
-export function branchCards(papers, branchNames, stream) {
+/** The papers at the end of a path. A step that is not chosen yet does not narrow them down. */
+export const papersAt = (papers, stream, semester, branch) =>
+  papers.filter(
+    (paper) =>
+      (!stream || slugOf(paper.stream) === stream) &&
+      (!semester || semesterSlug(paper) === semester) &&
+      (!branch || paper.branches.some((code) => slugOf(code) === branch)),
+  );
+
+/** One file for each semester that has papers in this list. A new semester shows up with its first paper. */
+export function semesterCards(papers, stream) {
   const cards = new Map();
-  const firstYear = { slug: FIRST_YEAR, name: '1st year', note: 'Semester 1 and 2, all branches', code: '', count: 0 };
-  for (const paper of papers) {
-    if (slugOf(paper.stream) !== stream) continue;
-    if (isFirstYear(paper)) {
-      firstYear.count += 1;
-      continue;
-    }
+  for (const paper of papersAt(papers, stream)) {
+    const slug = semesterSlug(paper);
+    const number = slug === FIRST_YEAR ? '1 and 2' : String(paper.semester);
+    const card = cards.get(slug) ?? { slug, number, name: `Semester ${number}`, year: yearOf(paper.semester), yearText: yearText(paper.semester), count: 0 };
+    card.count += 1;
+    cards.set(slug, card);
+  }
+  return [...cards.values()].sort((a, b) => compare(a.number, b.number));
+}
+
+/** One card for each branch that has papers in this semester. A shared paper counts in each of its branches. */
+export function branchCards(papers, branchNames, stream, semester) {
+  const cards = new Map();
+  if (semester === FIRST_YEAR) return [];
+  for (const paper of papersAt(papers, stream, semester)) {
     for (const code of paper.branches) {
       const card = cards.get(code) ?? {
         slug: slugOf(code), name: shortName(code, branchNames), code: branchNames[code]?.startsWith(`${code} - `) ? code : '', count: 0,
@@ -81,22 +109,49 @@ export function branchCards(papers, branchNames, stream) {
       cards.set(code, card);
     }
   }
-  const branches = [...cards.values()].sort((a, b) => compare(a.name, b.name));
-  return firstYear.count ? [firstYear, ...branches] : branches;
+  return [...cards.values()].sort((a, b) => compare(a.name, b.name));
 }
 
-export const branchPapers = (papers, stream, branch) =>
-  papers.filter((paper) => slugOf(paper.stream) === stream && cardSlugs(paper).includes(branch));
+/** The words for a path, like B.Tech, Semester 4, Civil Engineering. A step without papers has no word. */
+export function pathNames(papers, branchNames, stream, semester, branch) {
+  const steps = [
+    [streamCards(papers), stream],
+    [semesterCards(papers, stream), semester],
+    [branchCards(papers, branchNames, stream, semester), branch],
+  ];
+  return steps.map(([cards, slug]) => slug && cards.find((card) => card.slug === slug)?.name).filter(Boolean);
+}
 
-/** The deepest step that has papers, so a switch between Mid and End never lands on an empty page. */
-export function closestStep(papers, stream, branch) {
-  if (branch && branchPapers(papers, stream, branch).length) return [stream, branch];
-  if (stream && papers.some((paper) => slugOf(paper.stream) === stream)) return [stream];
-  return [];
+const plain = (text) => text.toLowerCase().replaceAll('&', 'and').replace(/[\s-]+/g, ' ').trim();
+
+/**
+ * One card for each subject, newest paper first. The college sometimes prints a new code on the same
+ * subject, so the name decides, and the card carries every code it has seen. Where `manyBranches` meet,
+ * the code decides too, because Python of ECE is not Python of CSE.
+ */
+export function subjectCards(papers, manyBranches = false) {
+  const cards = new Map();
+  for (const paper of papers) {
+    const key = [paper.stream, paper.subject, manyBranches && !forEveryone(paper) ? paper.subjectCode : ''].map(plain).join('/');
+    const card = cards.get(key) ?? { key, subject: paper.subject, papers: [] };
+    card.papers.push(paper);
+    cards.set(key, card);
+  }
+  return [...cards.values()].map((card) => {
+    const newestFirst = card.papers.toSorted((a, b) => compare(b.examYear, a.examYear));
+    return { ...card, papers: newestFirst, codes: [...new Set(newestFirst.map((paper) => paper.subjectCode))] };
+  });
+}
+
+/** The deepest step that has papers, so a switch never lands on an empty page. */
+export function closestStep(papers, stream, semester, branch) {
+  // B.Tech semester 1 and 2 have no branch step.
+  const path = [stream, semester, semester === FIRST_YEAR ? '' : branch].filter(Boolean);
+  while (path.length && !papersAt(papers, ...path).length) path.pop();
+  return path;
 }
 
 const valueOf = {
-  semester: (paper) => String(paper.semester),
   subject: (paper) => paper.subject,
   code: (paper) => paper.subjectCode,
   year: (paper) => paper.examYear,

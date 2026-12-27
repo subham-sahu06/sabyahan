@@ -5,16 +5,18 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-sheet: #f4f6f5;
-  --color-raised: #e9edeb;
-  --color-ink: #16201c;
-  --color-ink-2: #4a5650;
-  --color-ink-3: #66726c;
-  --color-line: #d5dcd8;
-  --color-cover: #1d4b3e;
-  --color-cover-2: #2a5b4d;
-  --color-on-cover: #b4cdc4;
-  --color-tape: #111916;
+  --color-sheet: #f5f4f4;
+  --color-raised: #ebe8e8;
+  --color-ink: #1d1718;
+  --color-ink-hover: #3a3133;
+  --color-ink-2: #564c4e;
+  --color-ink-3: #716668;
+  --color-line: #dbd6d7;
+  --color-cover: #6b1a2c;
+  --color-cover-2: #82293d;
+  --color-on-cover: #e3bfc6;
+  --color-tape: #1b0f12;
+  --color-eyelet: #a58d92;
   --color-pen: #1b3fa6;
   --color-red: #b3261e;
 
@@ -57,11 +59,43 @@
   }
 }
 
+/* Each year of college has its own cloth, so the colour alone tells which file is open. The 1st year keeps the wine. */
+[data-year='2'] {
+  --color-cover: #1d3557;
+  --color-cover-2: #294873;
+  --color-on-cover: #bfd0e8;
+  --color-tape: #0c141f;
+  --color-eyelet: #8696ad;
+}
+[data-year='3'] {
+  --color-cover: #77401a;
+  --color-cover-2: #8d5128;
+  --color-on-cover: #f0d8c1;
+  --color-tape: #1c1008;
+  --color-eyelet: #b09a86;
+}
+[data-year='4'] {
+  --color-cover: #29292e;
+  --color-cover-2: #3a3a41;
+  --color-on-cover: #cfcfd6;
+  --color-tape: #0d0d0f;
+  --color-eyelet: #8e8e97;
+}
+
 @utility wide {
   font-stretch: 118%;
 }
 @utility narrow {
   font-stretch: 84%;
+}
+
+/* The cover is book cloth, the kind a project report is bound in */
+@utility cloth {
+  background: var(--color-cover) url('./assets/cloth.svg');
+}
+
+@utility blank-lines {
+  background-image: repeating-linear-gradient(transparent 0 39px, var(--color-line) 39px 40px);
 }
 
 /* A pasted label: white paper with a printed border just inside its edge */

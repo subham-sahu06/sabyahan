@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ChoiceLabel } from '../components/ChoiceLabel.jsx';
 import { CoverTitle, Layout } from '../components/Layout.jsx';
 import { PaperList } from '../components/PaperList.jsx';
-import { BranchCards, StreamCards } from '../components/PyqCards.jsx';
-import { Button, LoadError, LoadingLines, Message } from '../components/ui.jsx';
+import { BranchCards, SemesterCards, StreamCards } from '../components/PyqCards.jsx';
+import { Button, LoadError, LoadingLines, Message, Sheet, SheetHead } from '../components/ui.jsx';
 import { query } from '../lib/api.js';
 import { useApi, useTitle } from '../lib/hooks.js';
-import { readLastBranch, saveLastBranch } from '../lib/last-branch.js';
+import { readLastPlace, saveLastPlace } from '../lib/last-place.js';
 import {
-  branchCards, branchPapers, clearedChoices, closestStep, filterPapers, FIRST_YEAR, optionsFor, PAPER_FIELDS, PART_NAMES, pyqPath, semesterText, streamCards,
+  branchCards, clearedChoices, closestStep, filterPapers, FIRST_YEAR, optionsFor, PAPER_FIELDS, papersAt, PART_NAMES, pathNames, pyqPath, semesterCards, streamCards,
 } from '../lib/paper-options.js';
 import { NotFound } from './NotFound.jsx';
 
 /** Divider tabs of a practical file: the open one is one piece with the sheet, the other sits behind it. */
 function Tabs({ part, linkTo, counts }) {
   return (
-    <nav aria-label="Mid Semester or End Semester" className="relative z-[1] flex items-end gap-1 px-4 sm:px-6">
+    <nav aria-label="Mid Semester or End Semester" className="relative z-[1] flex items-end gap-1 sm:px-6">
       {Object.entries(PART_NAMES).map(([key, name]) => {
         const open = key === part;
         return (
@@ -52,9 +52,9 @@ function BackLink({ to, children }) {
   );
 }
 
-function LastBranch({ to, children }) {
+function LastPlace({ to, children }) {
   return (
-    <Link to={to} className="label-paper block">
+    <Link to={to} className="label-paper block lg:mt-3">
       <span className="flex min-h-[72px] items-center gap-4 px-3 py-3 sm:px-4">
         <span className="min-w-0 flex-1">
           <span className="block text-sm leading-5">Last opened</span>
@@ -71,11 +71,13 @@ export function Pyq() {
   return Object.hasOwn(PART_NAMES, part) ? <Section /> : <NotFound />;
 }
 
+/** Stream, then semester, then branch, then the papers. B.Tech semester 1 and 2 go straight to the papers. */
 function Section() {
-  const { part, stream, branch } = useParams();
+  const { part, stream, semester, branch } = useParams();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const { data, error, retry } = useApi('/papers');
-  const [last] = useState(readLastBranch);
+  const [last] = useState(readLastPlace);
 
   const all = data?.papers ?? [];
   const branchNames = data?.branchNames ?? {};
@@ -83,90 +85,97 @@ function Section() {
   const papers = inPart(part);
   const otherPart = part === 'mid' ? 'end' : 'mid';
 
+  const firstYear = semester === FIRST_YEAR;
+  const path = [stream, semester, firstYear ? '' : branch].filter(Boolean);
+  const atPapers = firstYear || Boolean(branch);
   // Names come from every saved paper, so a page can say where it is even when this section has nothing there.
-  const streamName = stream && streamCards(all).find((card) => card.slug === stream)?.name;
-  const branchName = branch && branchCards(all, branchNames, stream).find((card) => card.slug === branch)?.name;
-  const place = [PART_NAMES[part], streamName, branchName].filter(Boolean).join(', ');
+  const names = pathNames(all, branchNames, ...path);
+  const place = [PART_NAMES[part], ...names].join(', ');
+  const year = semesterCards(all, stream).find((card) => card.slug === semester)?.year;
   useTitle(place);
 
-  const firstYear = branch === FIRST_YEAR;
-  const fields = firstYear ? PAPER_FIELDS.filter(({ name }) => name !== 'semester') : PAPER_FIELDS;
-  const here = branch ? branchPapers(papers, stream, branch) : [];
-  const picked = Object.fromEntries(fields.map(({ name }) => [name, params.get(name) ?? '']));
+  const here = atPapers ? papersAt(papers, ...path) : [];
+  const picked = Object.fromEntries(PAPER_FIELDS.map(({ name }) => [name, params.get(name) ?? '']));
   const choose = (next) => setParams(query(next), { replace: true, preventScrollReset: true });
 
   useEffect(() => {
-    if (here.length) saveLastBranch(stream, branch);
-  }, [here.length, stream, branch]);
+    if (here.length) saveLastPlace(path);
+  }, [here.length, path.join('/')]);
 
   function tabLink(key) {
-    if (!data) return pyqPath(key, stream, branch);
-    const [toStream, toBranch] = closestStep(inPart(key), stream, branch);
-    // The same branch also keeps the choices that exist there.
-    const choices = toBranch ? query(clearedChoices(branchPapers(inPart(key), toStream, toBranch), picked)) : '';
-    return pyqPath(key, toStream, toBranch) + choices;
+    if (!data) return pyqPath(key, ...path);
+    const there = closestStep(inPart(key), ...path);
+    // The same page in the other section also keeps the choices that exist there.
+    const same = atPapers && there.length === path.length;
+    return pyqPath(key, ...there) + (same ? query(clearedChoices(papersAt(inPart(key), ...there), picked)) : '');
   }
 
   function shortcut() {
     if (!data || !last) return null;
-    const lastPart = [part, otherPart].find((key) => branchPapers(inPart(key), last.stream, last.branch).length);
+    const lastPart = [part, otherPart].find((key) => papersAt(inPart(key), ...last).length);
     if (!lastPart) return null;
-    const cards = [streamCards(all).find((card) => card.slug === last.stream), branchCards(all, branchNames, last.stream).find((card) => card.slug === last.branch)];
     return (
-      <LastBranch to={pyqPath(lastPart, last.stream, last.branch)}>
-        {[lastPart !== part && PART_NAMES[lastPart], ...cards.map((card) => card.name)].filter(Boolean).join(', ')}
-      </LastBranch>
+      <LastPlace to={pyqPath(lastPart, ...last)}>
+        {[lastPart !== part && PART_NAMES[lastPart], ...pathNames(all, branchNames, ...last)].filter(Boolean).join(', ')}
+      </LastPlace>
+    );
+  }
+
+  /** The label on the cover fills up step by step. Every step can be changed right there, without going back. */
+  function label() {
+    const toOptions = (cards, text) => cards.map((card) => ({ value: card.slug, label: text(card) }));
+    const steps = [
+      { name: 'stream', label: 'Stream', onPhone: false, options: toOptions(streamCards(papers), (card) => card.name) },
+      { name: 'semester', label: 'Semester', options: stream ? toOptions(semesterCards(papers, stream), (card) => card.number) : [] },
+      {
+        name: 'branch',
+        label: 'Branch',
+        onPhone: false,
+        options: semester ? toOptions(branchCards(papers, branchNames, stream, semester), (card) => [card.code, card.name].filter(Boolean).join(' - ')) : [],
+        empty: firstYear ? 'All branches' : 'Choose',
+      },
+    ];
+    const pages = {
+      stream: (value) => [value],
+      semester: (value) => closestStep(papers, stream, value, branch),
+      branch: (value) => [stream, semester, value],
+    };
+    const filters = PAPER_FIELDS.map((field) => ({ ...field, options: optionsFor(here, picked, field.name).map((value) => ({ value, label: value })) }));
+    return (
+      <ChoiceLabel
+        title="Find papers"
+        fields={[...steps.map((step) => ({ empty: 'Choose', ...step, step: true })), ...(here.length ? filters : [])]}
+        picked={{ ...picked, stream, semester, branch }}
+        disabled={!data}
+        className={here.length ? '' : 'max-lg:hidden'}
+        onPick={(name, value) => (pages[name] ? navigate(pyqPath(part, ...pages[name](value))) : choose(clearedChoices(here, { ...picked, [name]: value }, name)))}
+        onClear={() => choose({})}
+      />
     );
   }
 
   function cover() {
-    if (!stream) {
-      return (
-        <>
-          <CoverTitle>PYQ</CoverTitle>
-          {shortcut()}
-        </>
-      );
-    }
-    if (!branch) {
-      return (
-        <>
-          <BackLink to={pyqPath(part)}>All streams</BackLink>
-          <CoverTitle>{streamName ?? 'PYQ'}</CoverTitle>
-        </>
-      );
-    }
+    const back = [null, ['All streams'], ['All semesters', stream], [`All ${names[1] ?? ''} branches`, stream, semester]][path.length];
     return (
       <>
-        <BackLink to={pyqPath(part, stream)}>{streamName ? `All ${streamName} branches` : 'All branches'}</BackLink>
-        <CoverTitle>{branchName ?? 'PYQ'}</CoverTitle>
-        {(!data || here.length > 0) && (
-          <ChoiceLabel
-            title="Find papers"
-            fields={fields.map((field) => ({
-              ...field,
-              options: optionsFor(here, picked, field.name).map((value) => ({ value, label: field.name === 'semester' ? semesterText(value) : value })),
-            }))}
-            picked={picked}
-            disabled={!data}
-            onPick={(name, value) => choose(clearedChoices(here, { ...picked, [name]: value }, name))}
-            onClear={() => choose({})}
-          />
-        )}
+        {back && <BackLink to={pyqPath(part, ...back.slice(1))}>{back[0]}</BackLink>}
+        <CoverTitle>{names.length === path.length && names.length ? names.at(-1) : 'PYQ'}</CoverTitle>
+        {label()}
+        {!stream && shortcut()}
       </>
     );
   }
 
   function nothingHere() {
-    const [otherStream, otherBranch] = closestStep(inPart(otherPart), stream, branch);
-    const elsewhere = branch ? otherBranch : otherStream;
+    const elsewhere = closestStep(inPart(otherPart), ...path);
+    const found = elsewhere.length === path.length;
     return (
       <Message
         title={`No ${PART_NAMES[part]} papers here`}
-        text={elsewhere ? `There are papers in ${PART_NAMES[otherPart]}` : 'The link may be old or typed wrong'}
+        text={found ? `There are papers in ${PART_NAMES[otherPart]}` : 'The link may be old or typed wrong'}
       >
-        {elsewhere && <Button to={pyqPath(otherPart, otherStream, otherBranch)}>Open {PART_NAMES[otherPart]}</Button>}
-        <Button look={elsewhere ? 'line' : 'solid'} to={pyqPath(part)}>See all streams</Button>
+        {found && <Button to={pyqPath(otherPart, ...elsewhere)}>Open {PART_NAMES[otherPart]}</Button>}
+        <Button look={found ? 'line' : 'solid'} to={pyqPath(part)}>See all streams</Button>
       </Message>
     );
   }
@@ -177,34 +186,26 @@ function Section() {
     if (!papers.length && !stream) {
       return <Message title={`No ${PART_NAMES[part]} papers yet`} text="They show up here as soon as the admin adds them" />;
     }
+    if (!papersAt(papers, ...path).length) return nothingHere();
 
-    const where = (text, note) => (
-      <div className="mb-6">
-        <h2 className="break-words text-[20px] font-medium leading-7">{place}</h2>
+    const head = (text, note) => (
+      <SheetHead title={place} note={note}>
         <p role="status" className="tabular-nums text-ink-2">{text}</p>
-        {note && <p className="mt-2 text-ink-2">{note}</p>}
-      </div>
+      </SheetHead>
     );
+    const next = (card) => pyqPath(part, ...path, card.slug);
 
     if (!stream) {
-      return (
-        <>
-          {where('Choose your stream')}
-          <StreamCards cards={streamCards(papers)} linkTo={(card) => pyqPath(part, card.slug)} />
-        </>
-      );
+      return <>{head('Choose your stream')}<StreamCards cards={streamCards(papers)} linkTo={next} /></>;
     }
-    if (!branch) {
-      const cards = branchCards(papers, branchNames, stream);
-      if (!cards.length) return nothingHere();
-      return (
-        <>
-          {where(cards.every((card) => card.slug === FIRST_YEAR) ? 'Papers of semester 3 and above are not here yet' : 'Choose your branch')}
-          <BranchCards cards={cards} linkTo={(card) => pyqPath(part, stream, card.slug)} />
-        </>
-      );
+    if (!semester) {
+      const cards = semesterCards(papers, stream);
+      // Seven files hold all eight semesters of B.Tech, because 1 and 2 are one.
+      return <>{head('Choose your semester', cards.length < 7 && 'More semesters come here as their papers are added')}<SemesterCards cards={cards} linkTo={next} /></>;
     }
-    if (!here.length) return nothingHere();
+    if (!atPapers) {
+      return <>{head('Choose your branch', 'More branches come here as their papers are added')}<BranchCards cards={branchCards(papers, branchNames, stream, semester)} linkTo={next} /></>;
+    }
     const found = filterPapers(here, picked);
     if (!found.length) {
       return (
@@ -215,21 +216,17 @@ function Section() {
     }
     return (
       <>
-        {where(
-          found.length === 1 ? '1 paper' : `${found.length} papers`,
-          firstYear && 'Papers of semester 1 and 2 are together here',
-        )}
-        <PaperList papers={found} branchNames={branchNames} heading="h3" />
+        {head(found.length === 1 ? '1 paper' : `${found.length} papers`, firstYear && 'Papers of semester 1 and 2 are the same for all branches')}
+        <PaperList papers={found} />
       </>
     );
   }
 
+  const counts = data && Object.fromEntries(Object.keys(PART_NAMES).map((key) => [key, papersAt(inPart(key), ...path).length]));
   return (
-    <Layout wide cover={cover()}>
-      <div className="-mx-4 sm:mx-0">
-        <Tabs part={part} counts={data && { mid: inPart('mid').length, end: inPart('end').length }} linkTo={tabLink} />
-        <div className="border-y border-ink bg-white px-4 pb-10 pt-6 sm:rounded-lg sm:border-x sm:px-6">{sheet()}</div>
-      </div>
+    <Layout cover={cover()} year={year}>
+      <Tabs part={part} counts={counts} linkTo={tabLink} />
+      <Sheet>{sheet()}</Sheet>
     </Layout>
   );
 }

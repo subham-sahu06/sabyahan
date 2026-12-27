@@ -3,7 +3,7 @@ import { AdminCover } from '../components/AdminCover.jsx';
 import { AdminPapers } from '../components/AdminPapers.jsx';
 import { CoverTitle, Layout } from '../components/Layout.jsx';
 import { NoteFields } from '../components/NoteFields.jsx';
-import { Button, FieldError, LoadError, LoadingLines, Message } from '../components/ui.jsx';
+import { Button, FieldError, FormEnd, LoadError, LoadingLines, Message, Sheet, SheetHead } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { useApi, usePagedNotes, useTitle } from '../lib/hooks.js';
 
@@ -51,9 +51,11 @@ function Login({ onLogin }) {
         </>
       }
     >
-      <Message title="Only the admin logs in" text="Students can read, download and upload without any account">
-        <Button look="line" to="/notes">Go to Notes</Button>
-      </Message>
+      <Sheet>
+        <Message title="Only the admin logs in" text="Students can read, download and upload without any account">
+          <Button look="line" to="/notes">Go to Notes</Button>
+        </Message>
+      </Sheet>
     </Layout>
   );
 }
@@ -97,7 +99,7 @@ function AdminNote({ note, combinations, onChanged, onLoggedOut }) {
 
   if (draft) {
     return (
-      <li className="border-b border-ink py-6">
+      <li>
         <form noValidate onSubmit={(event) => { event.preventDefault(); run('PUT', '', draft); }}>
           <NoteFields
             values={draft}
@@ -105,11 +107,10 @@ function AdminNote({ note, combinations, onChanged, onLoggedOut }) {
             combinations={combinations}
             onChange={(next, name) => { setDraft(next); setErrors({ ...errors, [name]: null }); }}
           />
-          {problem && <p role="alert" className="mt-6 text-red">{problem}</p>}
-          <div className="mt-6 flex gap-3">
+          <FormEnd problem={problem}>
             <Button type="submit" disabled={busy}>Save details</Button>
             <Button look="line" disabled={busy} onClick={() => { setDraft(null); setErrors({}); setProblem(''); }}>Cancel</Button>
-          </div>
+          </FormEnd>
         </form>
       </li>
     );
@@ -127,12 +128,12 @@ function AdminNote({ note, combinations, onChanged, onLoggedOut }) {
   ];
 
   return (
-    <li className="border-b border-ink py-6">
+    <li className="px-4 py-6 sm:px-6">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="min-w-0 break-words text-[20px] font-medium leading-7 text-pen">{note.subject}</h2>
+        <h3 className="min-w-0 break-words text-[20px] font-medium leading-7 text-pen">{note.subject}</h3>
         {note.sample && <span className="shrink-0 pt-1 text-sm leading-5 text-ink-3">Sample</span>}
       </div>
-      <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
+      <dl className="mt-3 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
         {details.map(([label, value]) => (
           <div key={label} className="flex gap-3 py-1">
             <dt className="narrow w-24 shrink-0 text-[15px]">{label}</dt>
@@ -189,16 +190,21 @@ function Dashboard({ username, onLoggedOut }) {
     }
     return (
       <>
-        <ul className="border-t border-ink">
+        <SheetHead title={TABS.find((tab) => tab.status === status).name} />
+        <ul className="divide-y divide-line">
           {list.notes.map((note) => (
             <AdminNote key={note.id} note={note} combinations={options.data?.combinations} onChanged={() => setVersion((n) => n + 1)} onLoggedOut={onLoggedOut} />
           ))}
         </ul>
-        {list.moreError && <p role="alert" className="mt-6 text-red">{list.moreError.message}</p>}
-        {list.hasMore && (
-          <Button look="line" className="mt-6 w-full" disabled={list.loadingMore} onClick={list.loadMore}>
-            {list.loadingMore ? 'Loading' : 'Show more'}
-          </Button>
+        {(list.hasMore || list.moreError) && (
+          <div className="border-t border-line px-4 py-6 sm:px-6">
+            {list.moreError && <p role="alert" className="mb-4 text-red">{list.moreError.message}</p>}
+            {list.hasMore && (
+              <Button look="line" className="w-full" disabled={list.loadingMore} onClick={list.loadMore}>
+                {list.loadingMore ? 'Loading' : 'Show more'}
+              </Button>
+            )}
+          </div>
         )}
       </>
     );
@@ -227,7 +233,7 @@ function Dashboard({ username, onLoggedOut }) {
         </AdminCover>
       }
     >
-      {body()}
+      <Sheet>{body()}</Sheet>
     </Layout>
   );
 }
@@ -242,9 +248,9 @@ export default function Admin({ section }) {
   const current = admin === undefined ? me.data : admin;
   const Section = section === 'pyq' ? AdminPapers : Dashboard;
   if (current) return <Section username={current.username} onLoggedOut={loggedOut} />;
-  if (admin === undefined && me.loading) return <Layout cover={<CoverTitle>Admin</CoverTitle>}><LoadingLines /></Layout>;
+  if (admin === undefined && me.loading) return <Layout cover={<CoverTitle>Admin</CoverTitle>}><Sheet><LoadingLines /></Sheet></Layout>;
   if (admin === undefined && me.error && me.error.status !== 401) {
-    return <Layout cover={<CoverTitle>Admin</CoverTitle>}><LoadError error={me.error} retry={me.retry} /></Layout>;
+    return <Layout cover={<CoverTitle>Admin</CoverTitle>}><Sheet><LoadError error={me.error} retry={me.retry} /></Sheet></Layout>;
   }
   return <Login onLogin={setAdmin} />;
 }

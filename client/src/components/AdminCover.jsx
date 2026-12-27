@@ -7,7 +7,7 @@ const links = [
   { to: '/admin/pyq', name: 'PYQ' },
 ];
 
-/** The green side of every admin page: which section, its own tools, and log out. */
+/** The cover side of every admin page: which section, its own tools, and log out. */
 export function AdminCover({ title, username, onLoggedOut, children }) {
   async function logOut() {
     await api('/admin/logout', { method: 'POST' }).then(onLoggedOut, () => {});

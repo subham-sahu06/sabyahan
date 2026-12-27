@@ -3,7 +3,7 @@ import { sendForm } from '../lib/api.js';
 import { isBTech, isFirstYear, PART_NAMES, semesterText, timeText } from '../lib/paper-options.js';
 import { SelectField, TextField } from './Field.jsx';
 import { checkFile, FilePicker } from './FilePicker.jsx';
-import { Button, FieldError } from './ui.jsx';
+import { Button, FieldError, FormEnd, FormPart, SheetHead } from './ui.jsx';
 
 const semesters = Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: semesterText(i + 1) }));
 const empty = { part: '', stream: '', branches: [], semester: '', subject: '', subjectCode: '', examYear: '', attempt: '', maxMarks: '', minutes: '' };
@@ -50,8 +50,7 @@ function Branches({ chosen, names, error, onChange, onNewBranch }) {
   };
 
   return (
-    <fieldset className="mt-10" aria-describedby={error ? 'branches-error' : undefined}>
-      <legend className="mb-2 text-[20px] font-medium leading-7">Branches</legend>
+    <FormPart title="Branches" aria-describedby={error ? 'branches-error' : undefined}>
       <FieldError id="branches-error">{error}</FieldError>
       <ChoiceBox type="checkbox" checked={all} aria-invalid={error ? true : undefined} onChange={() => onChange(all ? [] : ['ALL'])}>
         All branches of this stream
@@ -71,7 +70,7 @@ function Branches({ chosen, names, error, onChange, onNewBranch }) {
           <FieldError>{problem}</FieldError>
         </>
       )}
-    </fieldset>
+    </FormPart>
   );
 }
 
@@ -141,49 +140,55 @@ export function PaperForm({ part, paper, papers, branchNames, btechBranches, onS
 
   return (
     <form ref={form} noValidate onSubmit={submit}>
-      <h2 className="mb-6 text-[20px] font-medium leading-7">{paper ? `Change ${paper.subject}` : `Add a paper to ${PART_NAMES[part]}`}</h2>
-      <FilePicker
-        file={file}
-        error={errors.file}
-        title={paper ? 'Keep the PDF as it is' : 'Question paper PDF'}
-        action={paper ? 'Replace PDF' : 'Choose PDF'}
-        onPick={(picked) => {
-          setFile(picked);
-          setErrors({ ...errors, file: checkFile(picked) });
-          setProblem('');
-        }}
-      />
+      <SheetHead title={paper ? `Change ${paper.subject}` : `Add a paper to ${PART_NAMES[part]}`} />
+      <FormPart title="Question paper">
+        <FilePicker
+          file={file}
+          error={errors.file}
+          title="Question paper PDF"
+          empty={paper ? 'The saved PDF stays as it is' : undefined}
+          action={paper ? 'Replace PDF' : 'Choose PDF'}
+          onPick={(picked) => {
+            setFile(picked);
+            setErrors({ ...errors, file: checkFile(picked) });
+            setProblem('');
+          }}
+        />
+      </FormPart>
       {paper && (
-        <fieldset className="mt-10">
-          <legend className="mb-2 text-[20px] font-medium leading-7">Section</legend>
-          <div className="flex gap-8">
+        <FormPart title="Section">
+          <div className="flex flex-wrap gap-x-8">
             {Object.entries(PART_NAMES).map(([value, name]) => (
               <ChoiceBox key={value} type="radio" name="part" checked={values.part === value} aria-invalid={errors.part ? true : undefined} onChange={() => change('part', value)}>{name}</ChoiceBox>
             ))}
           </div>
           <FieldError>{errors.part}</FieldError>
-        </fieldset>
+        </FormPart>
       )}
-      <fieldset className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-        <legend className="mb-4 text-[20px] font-medium leading-7">About the paper</legend>
-        <TextField name="stream" label="Stream" hint="Like B.Tech or B.Sc" maxLength={40} suggestions={used('stream')} {...field('stream')} />
-        <SelectField name="semester" label="Semester" options={semesters} {...field('semester')} />
-        <TextField name="subject" label="Subject name" className="sm:col-span-2" maxLength={100} suggestions={used('subject')} {...field('subject')} />
-        <TextField name="subjectCode" label="Subject code" maxLength={20} autoCapitalize="characters" suggestions={used('subjectCode')} {...field('subjectCode')} />
-        <TextField name="examYear" label="Exam year" hint="Like 2026-27" maxLength={7} suggestions={used('examYear').reverse()} {...field('examYear')} />
-        <SelectField name="attempt" label="Attempt" empty="Not written on the paper" options={['Regular', 'Back', 'Regular/Back']} {...field('attempt')} />
-        <TextField name="maxMarks" label="Max marks (optional)" inputMode="numeric" maxLength={3} {...field('maxMarks')} />
-        <TextField
-          name="minutes"
-          label="Time in minutes (optional)"
-          hint={Number(values.minutes) > 0 ? timeText(Number(values.minutes)) : 'Like 150 for 2 hr 30 min'}
-          inputMode="numeric"
-          maxLength={3}
-          {...field('minutes')}
-        />
-      </fieldset>
+      <FormPart title="About the paper">
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-6">
+          <TextField name="stream" label="Stream" className="sm:col-span-3" hint="Like B.Tech or B.Sc" maxLength={40} suggestions={used('stream')} {...field('stream')} />
+          <SelectField name="semester" label="Semester" className="sm:col-span-3" options={semesters} {...field('semester')} />
+          <TextField name="subject" label="Subject name" className="sm:col-span-4" maxLength={100} suggestions={used('subject')} {...field('subject')} />
+          <TextField name="subjectCode" label="Subject code" className="sm:col-span-2" maxLength={20} autoCapitalize="characters" suggestions={used('subjectCode')} {...field('subjectCode')} />
+          <TextField name="examYear" label="Exam year" className="sm:col-span-3" hint="Like 2026-27" maxLength={7} suggestions={used('examYear').reverse()} {...field('examYear')} />
+          <SelectField name="attempt" label="Attempt" className="sm:col-span-3" empty="Not written on the paper" options={['Regular', 'Back', 'Regular/Back']} {...field('attempt')} />
+          <TextField name="maxMarks" label="Max marks (optional)" className="sm:col-span-3" inputMode="numeric" maxLength={3} {...field('maxMarks')} />
+          <TextField
+            name="minutes"
+            label="Time in minutes (optional)"
+            className="sm:col-span-3"
+            hint={Number(values.minutes) > 0 ? timeText(Number(values.minutes)) : 'Like 150 for 2 hr 30 min'}
+            inputMode="numeric"
+            maxLength={3}
+            {...field('minutes')}
+          />
+        </div>
+      </FormPart>
       {isFirstYear(values) ? (
-        <p className="mt-10 text-ink-2">B.Tech semester 1 and 2 are the same for all branches. This paper goes in the 1st year card</p>
+        <FormPart title="Branches">
+          <p className="text-ink-2">B.Tech semester 1 and 2 are the same for all branches. This paper goes in the Semester 1 and 2 file</p>
+        </FormPart>
       ) : (
         <Branches
           chosen={values.branches}
@@ -193,14 +198,13 @@ export function PaperForm({ part, paper, papers, branchNames, btechBranches, onS
           onNewBranch={(code, name) => setNewNames({ ...newNames, [code]: name })}
         />
       )}
-      {problem && <p role="alert" className="mt-8 text-red">{problem}</p>}
-      <div className="mt-8 flex gap-3">
+      <FormEnd problem={problem}>
         <Button type="submit" disabled={sending}>
           {!sending && (paper ? 'Save changes' : 'Add paper')}
           {sending && (file && progress < 100 ? `Uploading ${progress}%` : 'Saving')}
         </Button>
         <Button look="line" disabled={sending} onClick={onCancel}>Cancel</Button>
-      </div>
+      </FormEnd>
     </form>
   );
 }

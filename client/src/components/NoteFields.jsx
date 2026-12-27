@@ -1,5 +1,6 @@
 import { optionsFor } from '../lib/note-options.js';
 import { SelectField, TextField } from './Field.jsx';
+import { FormPart } from './ui.jsx';
 
 const thisYear = new Date().getFullYear();
 const years = Array.from({ length: 12 }, (_, i) => thisYear - i);
@@ -37,20 +38,22 @@ export function NoteFields({ values, errors, onChange, combinations = [], own = 
 
   return (
     <>
-      <fieldset className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-        <legend className="mb-4 text-[20px] font-medium leading-7">About the notes</legend>
-        <TextField label="Stream" hint="Like B.Tech or BCA" maxLength={40} suggestions={optionsFor(combinations, values, 0)} {...field('stream')} />
-        <TextField label="Branch" hint="Like CSE or Mechanical" maxLength={60} suggestions={optionsFor(combinations, values, 1)} {...field('branch')} />
-        <TextField label="Subject" className="sm:col-span-2" maxLength={100} suggestions={optionsFor(combinations, values, 2)} {...field('subject')} />
-        <TextField label="Subject code" maxLength={20} autoCapitalize="characters" suggestions={optionsFor(combinations, values, 3)} {...field('subjectCode')} />
-        <SelectField label="Semester" options={semesters} {...field('semester')} />
-        <SelectField label="Year of the notes" options={yearOptions} {...field('year')} />
-      </fieldset>
-      <fieldset className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-        <legend className="mb-4 text-[20px] font-medium leading-7">Shared by</legend>
-        <TextField label={own ? 'Your name' : 'Name'} hint="Shown next to the notes" maxLength={60} autoComplete="name" {...field('contributorName')} />
-        <TextField label={own ? 'Your branch' : 'Their branch'} maxLength={60} {...field('contributorBranch')} />
-      </fieldset>
+      <FormPart title="About the notes">
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-6">
+          <TextField label="Stream" className="sm:col-span-3" hint="Like B.Tech or BCA" maxLength={40} suggestions={optionsFor(combinations, values, 0)} {...field('stream')} />
+          <TextField label="Branch" className="sm:col-span-3" hint="Like CSE or Mechanical" maxLength={60} suggestions={optionsFor(combinations, values, 1)} {...field('branch')} />
+          <TextField label="Subject" className="sm:col-span-4" maxLength={100} suggestions={optionsFor(combinations, values, 2)} {...field('subject')} />
+          <TextField label="Subject code" className="sm:col-span-2" maxLength={20} autoCapitalize="characters" suggestions={optionsFor(combinations, values, 3)} {...field('subjectCode')} />
+          <SelectField label="Semester" className="sm:col-span-3" options={semesters} {...field('semester')} />
+          <SelectField label="Year of the notes" className="sm:col-span-3" options={yearOptions} {...field('year')} />
+        </div>
+      </FormPart>
+      <FormPart title="Shared by">
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <TextField label={own ? 'Your name' : 'Name'} hint="Shown next to the notes" maxLength={60} autoComplete="name" {...field('contributorName')} />
+          <TextField label={own ? 'Your branch' : 'Their branch'} maxLength={60} {...field('contributorBranch')} />
+        </div>
+      </FormPart>
     </>
   );
 }

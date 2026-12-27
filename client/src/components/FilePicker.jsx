@@ -11,13 +11,14 @@ export function checkFile(file) {
 
 const fileSize = (bytes) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-export function FilePicker({ file, error, onPick, title = 'Your PDF', action = 'Choose PDF' }) {
+/** `title` says what the PDF is for, `empty` is shown until one is chosen. */
+export function FilePicker({ file, error, onPick, title = 'Your PDF', empty = 'PDF, up to 20 MB', action = 'Choose PDF' }) {
   return (
     <div>
-      <div className={`relative flex min-h-24 items-center gap-4 rounded-md border bg-white p-4 transition-colors duration-150 hover:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pen ${error ? 'border-red' : 'border-ink-3'}`}>
+      <div className={`relative flex min-h-20 items-center gap-4 rounded-md border bg-white px-4 py-3 transition-colors duration-150 hover:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pen ${error ? 'border-red' : 'border-ink-3'}`}>
         <div className="min-w-0 flex-1">
-          <p className={`truncate font-medium ${file ? 'text-pen' : ''}`}>{file ? file.name : title}</p>
-          <p className="text-sm leading-5 text-ink-3">{file ? fileSize(file.size) : 'Up to 20 MB'}</p>
+          <p className={`truncate ${file ? 'font-medium text-pen' : 'text-ink-2'}`}>{file ? file.name : empty}</p>
+          {file && <p className="text-sm leading-5 text-ink-3">{fileSize(file.size)}</p>}
         </div>
         <span aria-hidden="true" className="flex h-11 shrink-0 items-center rounded-md border border-ink-3 px-4 font-medium">
           {file ? 'Change' : action}

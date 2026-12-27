@@ -33,7 +33,7 @@ export function App() {
           <Route path="/notes/upload" element={<UploadNotes />} />
           <Route path="/search" element={<Search />} />
           <Route path="/pyq" element={<Navigate to="/pyq/mid" replace />} />
-          <Route path="/pyq/:part/:stream?/:branch?" element={<Pyq />} />
+          <Route path="/pyq/:part/:stream?/:semester?/:branch?" element={<Pyq />} />
           <Route path="/people" element={<ComingSoon name="People" text="Faculty and batch coordinators, with cabin and meeting time" />} />
           <Route path="/career" element={<ComingSoon name="Career" text="What your branch leads to and what to learn" />} />
           <Route path="/opportunities" element={<ComingSoon name="Opportunities" text="Internships and ways to earn, with last dates" />} />

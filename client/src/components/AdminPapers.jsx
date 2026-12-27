@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router';
 import { api } from '../lib/api.js';
 import { useApi } from '../lib/hooks.js';
-import { branchText, marksText, PART_NAMES } from '../lib/paper-options.js';
+import { branchText, marksText, PART_NAMES, yearOf } from '../lib/paper-options.js';
 import { AdminCover } from './AdminCover.jsx';
 import { Layout } from './Layout.jsx';
 import { PaperForm } from './PaperForm.jsx';
-import { Button, LoadError, LoadingLines, Message } from './ui.jsx';
+import { Button, LoadError, LoadingLines, Message, Sheet, SheetHead } from './ui.jsx';
 
 function PaperRow({ paper, branchNames, onChange, onDeleted, onLoggedOut }) {
   const [confirming, setConfirming] = useState(false);
@@ -29,30 +29,35 @@ function PaperRow({ paper, branchNames, onChange, onDeleted, onLoggedOut }) {
   }
 
   return (
-    <li className="border-b border-ink py-5">
-      <h2 className="break-words text-[18px] font-medium leading-6 text-pen">{paper.subject}</h2>
-      <p className="mt-1 flex flex-wrap gap-x-4 text-[15px] leading-6 text-ink-2">
-        <span className="text-ink">{paper.subjectCode}</span>
-        <span className="text-ink">{paper.examYear}</span>
-        <span>Semester {paper.semester}</span>
-        <span>{branchText(paper, branchNames)}</span>
-        {marksText(paper) && <span>{marksText(paper)}</span>}
-        {paper.attempt && <span>{paper.attempt}</span>}
-      </p>
-      {problem && <p role="alert" className="mt-2 text-red">{problem}</p>}
-      {confirming ? (
+    <li data-year={yearOf(paper.semester)} className="px-4 py-5 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <p className="wide w-24 text-[17px] font-semibold tabular-nums leading-6 text-cover">{paper.subjectCode}</p>
+        <div className="min-w-0 grow basis-72">
+          <h3 className="break-words text-[18px] font-medium leading-6">{paper.subject}</h3>
+          <p className="flex flex-wrap gap-x-4 text-[15px] leading-6 text-ink-2">
+            <span className="font-medium text-ink">{paper.examYear}</span>
+            <span>Semester {paper.semester}</span>
+            <span>{branchText(paper, branchNames)}</span>
+            {marksText(paper) && <span>{marksText(paper)}</span>}
+            {paper.attempt && <span>{paper.attempt}</span>}
+          </p>
+        </div>
+        {!confirming && (
+          <div className="flex flex-wrap gap-3">
+            <Button look="line" href={`/api/papers/${paper.id}/view`} target="_blank" rel="noreferrer" aria-label={`Open PDF, ${about}`}>Open PDF</Button>
+            <Button look="line" onClick={onChange} aria-label={`Change ${about}`}>Change</Button>
+            <Button look="danger" onClick={() => setConfirming(true)} aria-label={`Delete ${about}`}>Delete</Button>
+          </div>
+        )}
+      </div>
+      {confirming && (
         <div role="group" aria-label={`Delete ${about}?`} className="mt-3 flex flex-wrap items-center gap-3">
           <p className="w-full sm:w-auto">Delete this paper and its PDF for good?</p>
           <Button look="danger" disabled={busy} onClick={remove}>{busy ? 'Deleting' : 'Yes, delete'}</Button>
           <Button look="line" disabled={busy} autoFocus onClick={() => setConfirming(false)}>Keep it</Button>
         </div>
-      ) : (
-        <div className="mt-3 flex flex-wrap gap-3">
-          <Button look="line" href={`/api/papers/${paper.id}/view`} target="_blank" rel="noreferrer" aria-label={`Open PDF, ${about}`}>Open PDF</Button>
-          <Button look="line" onClick={onChange} aria-label={`Change ${about}`}>Change</Button>
-          <Button look="danger" onClick={() => setConfirming(true)} aria-label={`Delete ${about}`}>Delete</Button>
-        </div>
       )}
+      {problem && <p role="alert" className="mt-2 text-red">{problem}</p>}
     </li>
   );
 }
@@ -127,13 +132,14 @@ export function AdminPapers({ username, onLoggedOut }) {
     }
     return (
       <>
-        {notice && <p role="status" className="settle mb-6 font-medium">{notice}</p>}
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <p className="tabular-nums text-ink-2">{found.length === 1 ? '1 paper' : `${found.length} papers`}</p>
-          <Button onClick={() => open({ part, paper: null })}>Add a paper</Button>
-        </div>
+        <SheetHead title={PART_NAMES[part]} note={notice && <span role="status" className="settle block font-medium text-ink">{notice}</span>}>
+          <div className="flex items-center gap-6">
+            <p className="tabular-nums text-ink-2">{found.length === 1 ? '1 paper' : `${found.length} papers`}</p>
+            <Button onClick={() => open({ part, paper: null })}>Add a paper</Button>
+          </div>
+        </SheetHead>
         {found.length ? (
-          <ul className="border-t border-ink">
+          <ul className="divide-y divide-line">
             {found.map((paper) => (
               <PaperRow key={paper.id} paper={paper} branchNames={data.branchNames} onChange={() => open({ part, paper })} onDeleted={() => done(`Deleted ${paper.subject}, ${PART_NAMES[paper.part]} ${paper.examYear}`, paper)} onLoggedOut={onLoggedOut} />
             ))}
@@ -178,7 +184,7 @@ export function AdminPapers({ username, onLoggedOut }) {
         </AdminCover>
       }
     >
-      {body()}
+      <Sheet>{body()}</Sheet>
     </Layout>
   );
 }
