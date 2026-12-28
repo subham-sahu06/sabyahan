@@ -78,11 +78,15 @@ export const PARTS = [
 export const FINDERS = [
   { name: 'Elsevier Journal Finder', text: 'Journals of Elsevier. Paste your title and abstract', href: 'https://journalfinder.elsevier.com/' },
   { name: 'Springer Nature Journals', text: 'Journals of Springer Nature. Search with a keyword', href: 'https://link.springer.com/journals' },
-  { name: 'Wiley Journal Finder', text: 'Journals of Wiley. Paste your title and abstract', href: 'https://journalfinder.wiley.com/search?type=match' },
+  { name: 'Wiley Journal Finder', text: 'Journals of Wiley. Paste your title and abstract', href: 'https://www.wiley.com/en-in/journal-finder/abstract' },
   { name: 'IEEE Publication Recommender', text: 'Journals and conferences of IEEE, for CSE, ECE and EEE', href: 'https://publication-recommender.ieee.org/home' },
+  {
+    name: 'Taylor & Francis Journal Suggester',
+    text: 'Journals of Taylor & Francis. Paste your abstract',
+    href: 'https://authorservices.taylorandfrancis.com/publishing-your-research/choosing-a-journal/journal-suggester/',
+  },
   { name: 'MDPI Journal Finder', text: 'Journals of MDPI. All are open access, so look at the fee', href: 'https://www.mdpi.com/about/journalfinder' },
   { name: 'Jane', text: 'Journals for biology and medicine. Paste your abstract', href: 'https://jane.biosemantics.org/' },
-  { name: 'Edanz Journal Selector', text: 'Many publishers. Search by field, keyword or abstract', href: 'https://www.edanz.com/journal-selector' },
   { name: 'LetPub Journal Selector', text: 'Many publishers. Filter more than 10,000 journals', href: 'https://www.letpub.com/journal-selector' },
 ];
 
