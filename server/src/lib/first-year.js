@@ -12,6 +12,9 @@ export const BTECH_BRANCHES = {
   MEC: 'MEC - Mechanical Engineering',
 };
 
+/** A subject that students choose for themselves. It is nobody's branch paper, so it gets a card of its own next to the branches. */
+export const OPEN_ELECTIVE = 'OE';
+
 export const isBTech = (stream) => stream.toLowerCase().replace(/[^a-z0-9]/g, '') === 'btech';
 
 export const isFirstYear = ({ stream, semester }) => isBTech(stream) && semester <= 2;

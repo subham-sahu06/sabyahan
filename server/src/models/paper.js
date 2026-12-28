@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { BTECH_BRANCHES, isBTech } from '../lib/first-year.js';
+import { BTECH_BRANCHES, isBTech, OPEN_ELECTIVE } from '../lib/first-year.js';
 
 export const PARTS = { mid: 'Mid Semester', end: 'End Semester' };
 export const ATTEMPTS = ['', 'Regular', 'Back', 'Regular/Back'];
@@ -11,7 +11,7 @@ const paperSchema = new mongoose.Schema(
   {
     part: { type: String, enum: Object.keys(PARTS), required: true },
     stream: text,
-    // Branch codes, or only "ALL"
+    // Branch codes, or only "ALL", or only "OE" for an open elective
     branches: { type: [String], required: true },
     semester: { type: Number, required: true },
     subject: text,
@@ -43,7 +43,7 @@ export const LIST_ORDER = { subject: 1, subjectCode: 1, examYear: -1, semester: 
 export async function branchesByStream() {
   const rows = await Paper.aggregate([
     { $unwind: '$branches' },
-    { $match: { branches: { $ne: ALL } } },
+    { $match: { branches: { $nin: [ALL, OPEN_ELECTIVE] } } },
     { $group: { _id: '$stream', codes: { $addToSet: '$branches' } } },
   ]);
   const seen = new Map(rows.map(({ _id, codes }) => [_id, codes]));

@@ -19,6 +19,9 @@ export const isBTech = (stream) => slugOf(stream) === 'btech';
 export const isFirstYear = ({ stream, semester }) => isBTech(stream) && Number(semester) >= 1 && Number(semester) <= 2;
 export const FIRST_YEAR = '1st-year';
 
+/** Stands in the place of a branch for a subject that students choose for themselves. */
+export const OPEN_ELECTIVE = 'OE';
+
 const semesterSlug = (paper) => (isFirstYear(paper) ? FIRST_YEAR : `sem-${paper.semester}`);
 
 /** "CAI - CSE (AI & ML)" without its short code in front. */
@@ -29,8 +32,12 @@ const shortName = (code, branchNames) => {
 
 const forEveryone = (paper) => paper.allBranches || paper.branches.includes('ALL');
 
-/** Who a paper is for: "B.Tech, all branches", "B.Sc Agriculture" or "B.Tech CSE, CST". */
+/** A paper of a stream that has no branches at all, like BBA. */
+const withoutBranches = (paper) => Boolean(paper.allBranches) && paper.branches.includes('ALL');
+
+/** Who a paper is for: "B.Tech, all branches", "B.Sc Agriculture", "B.Tech CSE, CST" or only "BBA". */
 export function branchText(paper, branchNames) {
+  if (withoutBranches(paper)) return paper.stream;
   if (forEveryone(paper)) return `${paper.stream}, all branches`;
   if (paper.branches.length === 1) return `${paper.stream} ${shortName(paper.branches[0], branchNames)}`;
   return `${paper.stream} ${paper.branches.join(', ')}`;
@@ -38,6 +45,7 @@ export function branchText(paper, branchNames) {
 
 /** The same on a branch's own page, where only a shared paper needs a word about it. */
 export function sharedText(paper) {
+  if (withoutBranches(paper)) return '';
   if (forEveryone(paper)) return 'All branches';
   if (paper.branches.length === 1) return '';
   return `Same for ${paper.branches.length > 3 ? `${paper.branches.length} branches` : paper.branches.join(', ')}`;
@@ -99,7 +107,10 @@ export function semesterCards(papers, stream) {
   return [...cards.values()].sort((a, b) => compare(a.number, b.number));
 }
 
-/** One card for each branch that has papers in this semester. A shared paper counts in each of its branches. */
+/**
+ * One card for each branch that has papers in this semester. A shared paper counts in each of its branches.
+ * Open Elective comes last. No cards at all means that the papers come right after the semester.
+ */
 export function branchCards(papers, branchNames, stream, semester) {
   const cards = new Map();
   if (semester === FIRST_YEAR) return [];
@@ -112,7 +123,10 @@ export function branchCards(papers, branchNames, stream, semester) {
       cards.set(code, card);
     }
   }
-  return [...cards.values()].sort((a, b) => compare(a.name, b.name));
+  // Only "all branches" and nothing else: this stream has no branches to choose from.
+  if (cards.size === 1 && cards.has('ALL')) return [];
+  const elective = ({ slug }) => slug === slugOf(OPEN_ELECTIVE);
+  return [...cards.values()].sort((a, b) => elective(a) - elective(b) || compare(a.name, b.name));
 }
 
 /** The words for a path, like B.Tech, Semester 4, Civil Engineering. A step without papers has no word. */

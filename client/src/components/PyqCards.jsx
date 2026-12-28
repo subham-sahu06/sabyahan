@@ -29,6 +29,10 @@ function SemesterTile({ card, to }) {
   );
 }
 
+/** How many places the semesters take in a row. "1 and 2" takes two. */
+const placeOf = (card) => (card.number.includes('and') ? 2 : 1);
+const placesOf = (cards) => cards.reduce((sum, card) => sum + placeOf(card), 0);
+
 const COLUMNS = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
 const SPANS = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4' };
 
@@ -37,12 +41,12 @@ const SPANS = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: '
  * With fewer of them the last one takes what is left of its row, and the card has no hole.
  */
 function SemesterTiles({ cards, linkTo }) {
-  const widths = cards.map((card) => (card.number.includes('and') ? 2 : 1));
-  const total = widths.reduce((sum, width) => sum + width, 0);
+  const widths = cards.map(placeOf);
+  const total = placesOf(cards);
   const columns = { 1: 1, 2: 2, 3: 3, 5: 3, 6: 3 }[total] ?? 4;
   const free = (columns - (total % columns)) % columns;
   return (
-    <ul className={`grid grid-cols-2 gap-3 ${COLUMNS[columns]}`}>
+    <ul className={`grid flex-1 grid-cols-2 gap-3 ${COLUMNS[columns]}`}>
       {cards.map((card, i) => {
         const last = i === cards.length - 1;
         const onPhone = widths[i] === 2 || (last && total % 2) ? 'col-span-2' : '';
@@ -56,12 +60,19 @@ function SemesterTiles({ cards, linkTo }) {
   );
 }
 
-/** One card for each stream with its semesters inside. streams: [{ slug, name, count, semesters }] */
+/**
+ * One card for each stream with its semesters inside. streams: [{ slug, name, count, semesters }]
+ * Three short cards stand side by side. Any other odd number has B.Tech, the tallest, next to two others, so no place stays empty.
+ */
 export function StreamCards({ streams, linkTo }) {
+  const odd = streams.length > 1 && streams.length % 2 === 1;
+  const sideBySide = streams.length === 3 && streams.every(({ semesters }) => placesOf(semesters) <= 3);
+  const grid = [odd ? '' : 'items-start', sideBySide ? 'lg:grid-cols-3' : ''].join(' ');
+  const first = [odd ? 'md:first:row-span-2' : '', sideBySide ? 'lg:first:row-span-1' : ''].join(' ');
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2 lg:gap-6">
+    <div className={`grid gap-4 md:grid-cols-2 lg:gap-6 ${grid}`}>
       {streams.map(({ slug, name, count, semesters }) => (
-        <section key={slug} className="rounded-3xl border border-line bg-white p-3">
+        <section key={slug} className={`flex flex-col rounded-3xl border border-line bg-white p-3 ${first}`}>
           <div className="flex items-baseline justify-between gap-4 px-3 pb-4 pt-3">
             <h2 className="wide text-2xl font-semibold">{name}</h2>
             <p className="tabular-nums text-ink-2">{papersText(count)}</p>

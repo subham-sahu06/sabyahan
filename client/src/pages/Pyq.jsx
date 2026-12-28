@@ -10,7 +10,7 @@ import { query } from '../lib/api.js';
 import { useApi, useTitle } from '../lib/hooks.js';
 import { saveLastPlace } from '../lib/last-place.js';
 import {
-  branchCards, clearedChoices, closestStep, filterPapers, FIRST_YEAR, optionsFor, PAPER_FIELDS, papersAt, papersText, PART_NAMES, pathNames, pyqPath, semesterCards, streamCards,
+  branchCards, clearedChoices, closestStep, filterPapers, FIRST_YEAR, OPEN_ELECTIVE, optionsFor, PAPER_FIELDS, papersAt, papersText, PART_NAMES, pathNames, pyqPath, semesterCards, streamCards,
 } from '../lib/paper-options.js';
 import { NotFound } from './NotFound.jsx';
 
@@ -22,7 +22,7 @@ export function Pyq() {
   return <Section />;
 }
 
-/** Semester, then branch, then the papers. B.Tech semester 1 and 2 go straight to the papers. */
+/** Semester, then branch, then the papers. B.Tech semester 1 and 2, and a stream without branches like BBA, go straight to the papers. */
 function Section() {
   const { part, stream, semester, branch } = useParams();
   const [params, setParams] = useSearchParams();
@@ -36,8 +36,9 @@ function Section() {
   const otherPart = part === 'mid' ? 'end' : 'mid';
 
   const firstYear = semester === FIRST_YEAR;
-  const path = [stream, semester, firstYear ? '' : branch].filter(Boolean);
-  const atPapers = firstYear || Boolean(branch);
+  const noBranches = firstYear || (papersAt(all, stream, semester).length > 0 && !branchCards(all, branchNames, stream, semester).length);
+  const path = [stream, semester, noBranches ? '' : branch].filter(Boolean);
+  const atPapers = Boolean(semester) && (noBranches || Boolean(branch));
   // Names come from every saved paper, so a page can say where it is even when this section has nothing there.
   const names = pathNames(all, branchNames, ...path);
   const known = names.length === path.length;
@@ -69,10 +70,17 @@ function Section() {
       path.length > 0 && { to: pyqPath(part), name: 'PYQ' },
       path.length > 2 && { to: pyqPath(part, stream, semester), name: `${streamName}, ${semesterName}` },
     ].filter((link) => link && (known || link.name === 'PYQ'));
+    const partPapers = `${PART_NAMES[part]} question papers`;
+    function semesterLine() {
+      if (firstYear) return 'same for all branches';
+      if (noBranches) return partPapers;
+      const electives = branchCards(papers, branchNames, stream, semester).some(({ code }) => code === OPEN_ELECTIVE);
+      return `choose your branch${electives ? ' or Open Elective' : ''}`;
+    }
     const text = {
       0: 'Previous year question papers. Choose your semester',
-      2: `${streamName}, ${firstYear ? 'same for all branches' : 'choose your branch'}`,
-      3: `${PART_NAMES[part]} question papers`,
+      2: `${streamName}, ${semesterLine()}`,
+      3: partPapers,
     }[path.length];
     const card = semesterCards(all, stream).find(({ slug }) => slug === semester);
     // Until the names are here the line stays empty.
@@ -92,7 +100,7 @@ function Section() {
     };
     const steps = [
       { name: 'semester', label: 'Semester', options: toOptions(semesterCards(papers, stream), (card) => card.name) },
-      !firstYear && {
+      !noBranches && {
         name: 'branch',
         label: 'Branch',
         options: toOptions(branchCards(papers, branchNames, stream, semester), (card) => [card.code, card.name].filter(Boolean).join(' - ')),

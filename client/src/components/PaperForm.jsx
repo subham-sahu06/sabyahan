@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { sendForm } from '../lib/api.js';
-import { isBTech, isFirstYear, PART_NAMES, semesterText, timeText } from '../lib/paper-options.js';
+import { isBTech, isFirstYear, OPEN_ELECTIVE, PART_NAMES, semesterText, timeText } from '../lib/paper-options.js';
 import { SelectField, TextField } from './Field.jsx';
 import { checkFile, FilePicker } from './FilePicker.jsx';
 import { Button, FieldError, FormEnd, FormPart, ListHead, Panel } from './ui.jsx';
@@ -22,10 +22,15 @@ function Branches({ chosen, names, error, onChange, onNewBranch }) {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [problem, setProblem] = useState('');
-  const all = chosen.includes('ALL');
+  // These two stand alone. With one of them no branch is ticked.
+  const alone = {
+    ALL: 'All branches of this stream',
+    [OPEN_ELECTIVE]: 'Open Elective, a subject that students choose themselves',
+  };
+  const picked = chosen.find((value) => alone[value]);
 
   function toggle(item) {
-    const without = chosen.filter((value) => value !== item && value !== 'ALL');
+    const without = chosen.filter((value) => value !== item);
     onChange(chosen.includes(item) ? without : [...without, item]);
   }
 
@@ -36,7 +41,7 @@ function Branches({ chosen, names, error, onChange, onNewBranch }) {
       return;
     }
     if (!names[cleanCode]) onNewBranch(cleanCode, name.trim());
-    onChange([...new Set([...chosen.filter((value) => value !== 'ALL'), cleanCode])]);
+    onChange([...new Set([...chosen, cleanCode])]);
     setCode('');
     setName('');
     setProblem('');
@@ -52,13 +57,13 @@ function Branches({ chosen, names, error, onChange, onNewBranch }) {
   return (
     <FormPart title="Branches" aria-describedby={error ? 'branches-error' : undefined}>
       <FieldError id="branches-error">{error}</FieldError>
-      <ChoiceBox type="checkbox" checked={all} aria-invalid={error ? true : undefined} onChange={() => onChange(all ? [] : ['ALL'])}>
-        All branches of this stream
-      </ChoiceBox>
-      {!all && (
+      {Object.entries(alone).map(([value, label]) => (
+        <ChoiceBox key={value} type="checkbox" checked={picked === value} aria-invalid={error ? true : undefined} onChange={() => onChange(picked === value ? [] : [value])}>{label}</ChoiceBox>
+      ))}
+      {!picked && (
         <>
           <div className="grid gap-x-8 border-t border-line pt-1 sm:grid-cols-2">
-            {Object.entries(names).map(([value, label]) => (
+            {Object.entries(names).filter(([value]) => !alone[value]).map(([value, label]) => (
               <ChoiceBox key={value} type="checkbox" checked={chosen.includes(value)} onChange={() => toggle(value)}>{label}</ChoiceBox>
             ))}
           </div>

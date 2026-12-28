@@ -5,7 +5,7 @@ import { pipeline } from 'node:stream/promises';
 import { Branch } from '../models/branch.js';
 import { ALL, ATTEMPTS, Paper, PARTS } from '../models/paper.js';
 import { storage } from '../storage/index.js';
-import { BTECH_BRANCHES, isFirstYear } from './first-year.js';
+import { BTECH_BRANCHES, isFirstYear, OPEN_ELECTIVE } from './first-year.js';
 import { HttpError } from './http-error.js';
 import { cleanText, FIRST_YEAR } from './note-fields.js';
 import { isPdf } from './pdf.js';
@@ -69,14 +69,15 @@ async function parsePaperFields(body, branchNames) {
 
   const codes = Array.isArray(body.branches) ? body.branches.map((code) => cleanText(code).toUpperCase()) : [];
   // B.Tech semester 1 and 2 belong to every branch, whatever the form or the import says.
-  values.branches = codes.includes(ALL) || isFirstYear(values) ? [ALL] : [...new Set(codes)].sort();
+  const alone = codes.includes(ALL) || isFirstYear(values) ? ALL : codes.includes(OPEN_ELECTIVE) && OPEN_ELECTIVE;
+  values.branches = alone ? [alone] : [...new Set(codes)].sort();
   const newBranches = [];
   if (!values.branches.length) {
     errors.branches = 'Tick at least one branch';
   } else if (values.branches.length > 60 || values.branches.some((code) => !/^[A-Z0-9&-]{1,12}$/.test(code))) {
     errors.branches = 'A branch code is up to 12 letters or numbers';
   } else if (values.branches[0] !== ALL) {
-    const known = new Set([...Object.keys(BTECH_BRANCHES), ...(await Branch.distinct('code'))]);
+    const known = new Set([...Object.keys(BTECH_BRANCHES), OPEN_ELECTIVE, ...(await Branch.distinct('code'))]);
     for (const code of values.branches.filter((item) => !known.has(item))) {
       const name = Object.hasOwn(branchNames ?? {}, code) ? cleanText(branchNames[code]) : '';
       if (!name || name.length > 80) errors.branches = `Give the full name of ${code}, up to 80 letters`;
@@ -88,12 +89,14 @@ async function parsePaperFields(body, branchNames) {
   return { values: await matchSpelling(Paper, {}, values, ['stream', 'subject', 'subjectCode']), newBranches };
 }
 
+const ALONE = { [ALL]: 'all branches', [OPEN_ELECTIVE]: 'Open Elective' };
+
 const describe = (paper) =>
   [
     `${paper.subjectCode} ${paper.subject}`,
     `${PARTS[paper.part]} ${paper.examYear}`,
     `semester ${paper.semester}`,
-    `${paper.stream} ${paper.branches.includes(ALL) ? 'all branches' : paper.branches.join(', ')}`,
+    `${paper.stream} ${ALONE[paper.branches[0]] ?? paper.branches.join(', ')}`,
     paper.attempt,
   ].filter(Boolean).join(', ');
 
