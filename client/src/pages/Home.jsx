@@ -16,18 +16,17 @@ function Row({ to, name, note }) {
   );
 }
 
-/** All six are of one kind. PYQ is the blue one, because students come for it first. */
+/** All six look the same, so no section stands out from the others. */
 function SectionCard({ section, papers }) {
-  const first = section.to === '/pyq';
   const noteOf = ({ part }) => {
     if (!section.ready) return 'Coming soon';
     return part && papers && papersText(papers.filter((paper) => paper.part === part).length);
   };
   return (
-    <section className={`flex flex-col rounded-3xl p-3 ${first ? 'bg-blue text-white' : 'bg-tint-2'}`}>
+    <section className="flex flex-col rounded-3xl bg-blue p-3 text-white">
       <div className="px-3 pb-8 pt-3">
         <h2 className="wide text-[32px] font-semibold leading-10 xl:text-[40px] xl:leading-12">{section.name}</h2>
-        <p className={`mt-1 ${first ? 'text-tint-2' : 'text-ink-2'}`}>{section.text}</p>
+        <p className="mt-1 text-tint-2">{section.text}</p>
       </div>
       <div className="mt-auto grid gap-2">
         {section.rows.map((row) => <Row key={row.name} to={row.to} name={row.name} note={noteOf(row)} />)}
