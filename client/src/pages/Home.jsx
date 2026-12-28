@@ -16,15 +16,15 @@ function Row({ to, name, note }) {
   );
 }
 
-/** All five are of one kind. PYQ is the blue one, because students come for it first. */
-function SectionCard({ section, papers, className = '' }) {
+/** All six are of one kind. PYQ is the blue one, because students come for it first. */
+function SectionCard({ section, papers }) {
   const first = section.to === '/pyq';
   const noteOf = ({ part }) => {
     if (!section.ready) return 'Coming soon';
     return part && papers && papersText(papers.filter((paper) => paper.part === part).length);
   };
   return (
-    <section className={`flex flex-col rounded-3xl p-3 ${first ? 'bg-blue text-white' : 'bg-tint-2'} ${className}`}>
+    <section className={`flex flex-col rounded-3xl p-3 ${first ? 'bg-blue text-white' : 'bg-tint-2'}`}>
       <div className="px-3 pb-8 pt-3">
         <h2 className="wide text-[32px] font-semibold leading-10 xl:text-[40px] xl:leading-12">{section.name}</h2>
         <p className={`mt-1 ${first ? 'text-tint-2' : 'text-ink-2'}`}>{section.text}</p>
@@ -43,17 +43,18 @@ export function Home() {
   return (
     <Layout>
       <div className="lg:flex lg:min-h-[calc(100dvh-72px)] lg:items-center">
-        <div className="wrap grid gap-4 pb-16 pt-8 sm:grid-cols-2 sm:pt-12 lg:min-h-[min(calc(100dvh-72px),920px)] lg:auto-rows-fr lg:grid-cols-3 lg:gap-6 lg:py-12">
-          <div className="mb-6 sm:col-span-2 lg:col-span-1 lg:mb-0 lg:flex lg:flex-col">
-            <h1 className="wide text-[36px] font-semibold leading-[44px] tracking-[-0.02em] xl:text-[48px] xl:leading-[56px]">
-              {TAGLINE}<Dot className="ml-[0.1em] size-[0.2em]" />
-            </h1>
-            <p className="mb-6 mt-4 max-w-md text-lg text-ink-2">Question papers and notes for your semester and branch, without any login</p>
-            <div className="lg:mt-auto">
-              <SearchBox />
+        <div className="wrap grid gap-4 pb-16 pt-8 sm:grid-cols-2 sm:pt-12 lg:min-h-[min(calc(100dvh-72px),960px)] lg:grid-cols-3 lg:grid-rows-[auto_1fr_1fr] lg:gap-6 lg:py-12">
+          {/* The search box is as wide as the cards under it. */}
+          <div className="mb-6 sm:col-span-2 lg:col-span-3 lg:mb-4 lg:grid lg:grid-cols-subgrid lg:items-end">
+            <div className="lg:col-span-2">
+              <h1 className="wide text-[36px] font-semibold leading-[44px] tracking-[-0.02em] xl:text-[48px] xl:leading-[56px]">
+                {TAGLINE}<Dot className="ml-[0.1em] size-[0.2em]" />
+              </h1>
+              <p className="mb-6 mt-3 text-lg text-ink-2 lg:mb-0">Question papers and notes for your semester and branch, without any login</p>
             </div>
+            <SearchBox />
           </div>
-          {sections.map((section) => <SectionCard key={section.to} section={section} papers={data?.papers} className="sm:max-lg:last:col-span-2" />)}
+          {sections.map((section) => <SectionCard key={section.to} section={section} papers={data?.papers} />)}
         </div>
       </div>
     </Layout>

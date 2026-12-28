@@ -32,16 +32,16 @@ function TopBar() {
     <header className="border-b border-line bg-white lg:sticky lg:top-0 lg:z-20">
       <div className="wrap flex h-16 items-center lg:h-18">
         <Logo />
-        <nav aria-label="Pages" className="ml-8 hidden h-full lg:flex xl:ml-12">
+        <nav aria-label="Pages" className="ml-6 hidden h-full lg:flex xl:ml-12">
           {sections.map((section) => (
-            <NavLink key={section.to} to={section.to} className="group relative flex items-center px-4 font-medium text-ink-2 transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink">
+            <NavLink key={section.to} to={section.to} className="group relative flex items-center px-3 font-medium text-ink-2 transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink xl:px-4">
               {section.name}
               <Dot className="absolute bottom-3 left-1/2 size-1.5 -translate-x-1/2 opacity-0 group-aria-[current=page]:opacity-100" />
             </NavLink>
           ))}
         </nav>
         <div className="ml-auto hidden items-center gap-3 lg:flex">
-          {search && <div className="w-60 xl:w-72"><SearchBox small /></div>}
+          {search && <div className="w-52 xl:w-72"><SearchBox small /></div>}
           {upload && <Button look="line" to="/notes/upload">Upload notes</Button>}
         </div>
         <div className="-mr-3 ml-auto flex lg:hidden">

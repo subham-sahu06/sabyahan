@@ -8,9 +8,10 @@ export function ComingSoon({ name, text }) {
     <Layout>
       <PageHead title={name} text={text} />
       <PageBody>
-        <Message title="This page is coming soon" text="PYQ and Notes are open already">
+        <Message title="This page is coming soon" text="PYQ, Notes and Research are open already">
           <Button to="/pyq/mid">Go to PYQ</Button>
           <Button look="line" to="/notes">Go to Notes</Button>
+          <Button look="line" to="/research">Go to Research</Button>
         </Message>
       </PageBody>
     </Layout>

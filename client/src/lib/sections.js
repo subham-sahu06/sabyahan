@@ -3,7 +3,7 @@ import { PART_NAMES } from './paper-options.js';
 /** What SabYahan is for, in one line: on Home, in the footer and in the browser tab. */
 export const TAGLINE = 'From your first semester to your first job';
 
-/** The five cards on Home, each with two rows, and the links in the menu. `ready` goes on when a page is built. */
+/** The six cards on Home, each with two rows, and the links in the menu. `ready` goes on when a page is built. */
 export const sections = [
   {
     to: '/pyq',
@@ -20,6 +20,16 @@ export const sections = [
     rows: [
       { to: '/notes', name: 'Read notes' },
       { to: '/notes/upload', name: 'Upload your notes' },
+    ],
+  },
+  {
+    to: '/research',
+    name: 'Research',
+    text: 'Write and publish your first paper',
+    ready: true,
+    rows: [
+      { to: '/research', name: 'Step by step' },
+      { to: '/research/journals', name: 'Find a journal' },
     ],
   },
   {
