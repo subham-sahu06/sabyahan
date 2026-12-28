@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
-import { LastOpened } from '../components/LastOpened.jsx';
 import { Dot, Layout } from '../components/Layout.jsx';
 import { SearchBox } from '../components/SearchBox.jsx';
 import { useApi, useTitle } from '../lib/hooks.js';
@@ -52,7 +51,6 @@ export function Home() {
             <p className="mb-6 mt-4 max-w-md text-lg text-ink-2">Question papers and notes for your semester and branch, without any login</p>
             <div className="lg:mt-auto">
               <SearchBox />
-              <LastOpened data={data} className="mt-3" />
             </div>
           </div>
           {sections.map((section) => <SectionCard key={section.to} section={section} papers={data?.papers} className="sm:max-lg:last:col-span-2" />)}

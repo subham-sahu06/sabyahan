@@ -1,14 +1,11 @@
-import { useEffect } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { FilterBar } from '../components/FilterBar.jsx';
-import { LastOpened } from '../components/LastOpened.jsx';
 import { Layout, PageBody, PageHead } from '../components/Layout.jsx';
 import { PaperList } from '../components/PaperList.jsx';
 import { BranchCards, SemesterSign, StreamCards } from '../components/PyqCards.jsx';
 import { Button, LoadError, Loading, Message, Switch } from '../components/ui.jsx';
 import { query } from '../lib/api.js';
 import { useApi, useTitle } from '../lib/hooks.js';
-import { saveLastPlace } from '../lib/last-place.js';
 import {
   branchCards, clearedChoices, closestStep, filterPapers, FIRST_YEAR, OPEN_ELECTIVE, optionsFor, PAPER_FIELDS, papersAt, papersText, PART_NAMES, pathNames, pyqPath, semesterCards, streamCards,
 } from '../lib/paper-options.js';
@@ -48,10 +45,6 @@ function Section() {
   const picked = Object.fromEntries(PAPER_FIELDS.map(({ name }) => [name, params.get(name) ?? '']));
   const found = filterPapers(here, picked);
   const choose = (next) => setParams(query(next), { replace: true, preventScrollReset: true });
-
-  useEffect(() => {
-    if (here.length) saveLastPlace([part, ...path]);
-  }, [here.length, part, path.join('/')]);
 
   function partLink(key) {
     if (!data) return pyqPath(key, ...path);
@@ -142,12 +135,7 @@ function Section() {
     if (!path.length) {
       if (!papers.length) return <Message title={`No ${PART_NAMES[part]} papers yet`} text="They show up here as soon as the admin adds them" />;
       const streams = streamCards(papers).map((card) => ({ ...card, semesters: semesterCards(papers, card.slug) }));
-      return (
-        <>
-          <LastOpened data={data} className="-mt-2 mb-4 w-fit" />
-          <StreamCards streams={streams} linkTo={(slug, card) => pyqPath(part, slug, card.slug)} />
-        </>
-      );
+      return <StreamCards streams={streams} linkTo={(slug, card) => pyqPath(part, slug, card.slug)} />;
     }
     if (!papersAt(papers, ...path).length) return nothingHere();
     if (!atPapers) {
