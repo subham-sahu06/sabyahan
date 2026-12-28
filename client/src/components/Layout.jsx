@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { ChevronRight, Menu, Search, X } from 'lucide-react';
-import { sections } from '../lib/sections.js';
+import { sections, TAGLINE } from '../lib/sections.js';
 import { SearchBox } from './SearchBox.jsx';
 import { Button } from './ui.jsx';
 
@@ -73,7 +73,7 @@ function Footer() {
   return (
     <footer className="mt-auto border-t border-line">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-3 py-8">
-        <p className="text-ink-2">Notes kahan? PYQ kahan? Faculty kahan? <span className="font-medium text-ink">Sab yahan.</span></p>
+        <p className="text-ink-2">{TAGLINE}</p>
         <nav aria-label="Pages, again" className="-mx-2 flex flex-wrap">
           {sections.filter((section) => section.ready).map((section) => (
             <Link key={section.to} to={section.to} className="flex h-11 items-center rounded-lg px-2 text-ink-2 hover:text-ink">{section.name}</Link>

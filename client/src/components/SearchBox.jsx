@@ -26,7 +26,7 @@ export function SearchBox({ initial = '', small = false }) {
         placeholder="Subject, code or name"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className={`control ${small ? 'border-line-2 pr-11' : 'h-14 rounded-[14px] pl-4 pr-32 text-lg'}`}
+        className={`control ${small ? 'border-line-2 pr-11' : 'h-14 rounded-[14px] pl-4 pr-28 text-lg'}`}
       />
       {small ? (
         <button type="submit" aria-label="Search" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-[10px] text-ink-2 hover:text-ink">

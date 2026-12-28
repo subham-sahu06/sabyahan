@@ -6,10 +6,11 @@ export function NotFound() {
   useTitle('Page not found');
   return (
     <Layout>
-      <PageHead title="Yeh page kahan?" text="Notes yahan, PYQ yahan, bas yeh page nahi" />
+      <PageHead title="Page not found" text="The link may be old or typed wrong" />
       <PageBody>
-        <Message title="This page does not exist" text="The link may be old or typed wrong">
+        <Message title="Find it another way" text="Start again from Home or search by subject, code or name">
           <Button to="/">Go to Home</Button>
+          <Button look="line" to="/search">Search</Button>
         </Message>
       </PageBody>
     </Layout>

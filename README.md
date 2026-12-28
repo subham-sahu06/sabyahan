@@ -1,6 +1,6 @@
 # SabYahan
 
-Notes kahan? PYQ kahan? Faculty kahan? Sab yahan.
+From your first semester to your first job.
 
 A website where college students find notes, old papers and faculty details without making an account.
 

@@ -19,7 +19,7 @@ export function LastOpened({ data, className = '' }) {
   return (
     <Link to={pyqPath(part, ...path)} className={`flex min-h-11 items-center gap-3 rounded-[10px] ${className}`}>
       <Dot />
-      <span className="min-w-0">
+      <span className="min-w-0 text-balance">
         <span className="text-ink-2">Last opened </span>
         <span className="font-medium">{names.join(', ')}</span>
       </span>
