@@ -56,10 +56,10 @@ export const sections = [
     to: '/opportunities',
     name: 'Opportunities',
     text: 'Get experience while you study',
-    ready: false,
+    ready: true,
     rows: [
-      { to: '/opportunities', name: 'Internships' },
-      { to: '/opportunities', name: 'Ways to earn' },
+      { to: '/opportunities/internships', name: 'Internships' },
+      { to: '/opportunities/competitions', name: 'Competitions' },
     ],
   },
 ];

@@ -4,6 +4,7 @@ import { ComingSoon } from './pages/ComingSoon.jsx';
 import { Home } from './pages/Home.jsx';
 import { NotFound } from './pages/NotFound.jsx';
 import { Notes } from './pages/Notes.jsx';
+import { Opportunities } from './pages/Opportunities.jsx';
 import { Pyq } from './pages/Pyq.jsx';
 import { Research } from './pages/Research.jsx';
 import { Search } from './pages/Search.jsx';
@@ -38,7 +39,7 @@ export function App() {
           <Route path="/research/:tab?" element={<Research />} />
           <Route path="/people" element={<ComingSoon name="People" text="Faculty and batch coordinators, with cabin and meeting time" />} />
           <Route path="/career" element={<ComingSoon name="Career" text="What your branch leads to and what to learn" />} />
-          <Route path="/opportunities" element={<ComingSoon name="Opportunities" text="Internships and ways to earn, with last dates" />} />
+          <Route path="/opportunities/:slug?" element={<Opportunities />} />
           <Route path="/admin" element={<Admin section="notes" />} />
           <Route path="/admin/pyq/:part?" element={<Admin section="pyq" />} />
           <Route path="*" element={<NotFound />} />

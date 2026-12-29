@@ -11,6 +11,9 @@ const looks = {
   quiet: 'px-2 text-blue-dark hover:underline underline-offset-4',
 };
 
+/** For a link to another website. It opens next to this one, so the student does not lose the page. */
+export const outside = { target: '_blank', rel: 'noreferrer' };
+
 export function Button({ look = 'solid', to, href, className = '', ...props }) {
   const classes = `${base} ${looks[look]} ${className}`;
   if (to) return <Link to={to} className={classes} {...props} />;
