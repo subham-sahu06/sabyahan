@@ -42,7 +42,7 @@ async function clear() {
 }
 
 async function add([stream, branch, subject, subjectCode, semester, contributorName, contributorBranch, year, status = 'approved']) {
-  const pdf = samplePdf([subject, `${subjectCode}, semester ${semester}`, 'Sample file for SabYahan. It has no real notes.']);
+  const pdf = samplePdf([subject, `${subjectCode}, semester ${semester}`, 'Sample file for Lumester. It has no real notes.']);
   const fileKey = `${randomUUID()}.pdf`;
   const tempPath = path.join(os.tmpdir(), fileKey);
   await fs.writeFile(tempPath, pdf);

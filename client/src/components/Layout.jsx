@@ -2,24 +2,17 @@ import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { ChevronRight, Menu, Search, X } from 'lucide-react';
 import { sections, TAGLINE } from '../lib/sections.js';
+import { LightMenu, LightSwitch } from './Light.jsx';
+import { Logo } from './Logo.jsx';
 import { SearchBox } from './SearchBox.jsx';
 import { Button } from './ui.jsx';
 
-/** "You are here", like the dot on a map. It ends the name of the site and marks the open page. */
-export function Dot({ className = 'size-2' }) {
-  return <span aria-hidden="true" className={`inline-block shrink-0 rounded-full bg-blue ${className}`} />;
-}
-
-function Logo() {
-  return (
-    <Link to="/" className="wide -mx-2 flex items-baseline gap-1 rounded-lg px-2 py-2 text-xl font-semibold">
-      SabYahan
-      <Dot />
-    </Link>
-  );
-}
-
 const iconButton = 'flex size-11 items-center justify-center rounded-[10px] text-ink';
+
+/** A short line of light under the name of the open page. */
+function Here({ className = '' }) {
+  return <span aria-hidden="true" className={`h-0.5 rounded-full bg-beam opacity-0 shadow-[0_0_12px_2px_rgb(110_160_255/0.8)] transition-opacity duration-150 group-aria-[current=page]:opacity-100 ${className}`} />;
+}
 
 function TopBar() {
   const [open, setOpen] = useState(false);
@@ -29,20 +22,28 @@ function TopBar() {
   const search = !forAdmin && !['/', '/search'].includes(pathname);
   const upload = !forAdmin && pathname !== '/notes/upload';
   return (
-    <header className="border-b border-line bg-white lg:sticky lg:top-0 lg:z-20">
+    <header data-quiet="8" className="relative z-20 border-b border-line/70 bg-night/50 backdrop-blur-md lg:sticky lg:top-0">
       <div className="wrap flex h-16 items-center lg:h-18">
         <Logo />
-        <nav aria-label="Pages" className="ml-6 hidden h-full lg:flex xl:ml-12">
+        <nav aria-label="Pages" className="ml-5 hidden h-full lg:flex xl:ml-10">
           {sections.map((section) => (
             <NavLink key={section.to} to={section.to} className="group relative flex items-center px-3 font-medium text-ink-2 transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink xl:px-4">
               {section.name}
-              <Dot className="absolute bottom-3 left-1/2 size-1.5 -translate-x-1/2 opacity-0 group-aria-[current=page]:opacity-100" />
+              <Here className="absolute inset-x-3 bottom-0 xl:inset-x-4" />
             </NavLink>
           ))}
         </nav>
         <div className="ml-auto hidden items-center gap-3 lg:flex">
-          {search && <div className="w-52 xl:w-72"><SearchBox small /></div>}
-          {upload && <Button look="line" to="/notes/upload">Upload notes</Button>}
+          {search && (
+            <>
+              <div className="hidden w-60 2xl:block"><SearchBox small /></div>
+              <Link to="/search" aria-label="Search" className={`${iconButton} -mr-1 text-ink-2 transition-colors duration-150 hover:text-ink 2xl:hidden`}>
+                <Search size={20} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </>
+          )}
+          <LightMenu />
+          {upload && <Button to="/notes/upload" className="rounded-full px-5">Upload notes</Button>}
         </div>
         <div className="-mr-3 ml-auto flex lg:hidden">
           <Link to="/search" aria-label="Search" className={iconButton}>
@@ -56,13 +57,15 @@ function TopBar() {
       {open && (
         <nav id="phone-menu" aria-label="Pages" className="settle wrap border-t border-line pb-5 lg:hidden">
           {sections.map((section) => (
-            <NavLink key={section.to} to={section.to} onClick={() => setOpen(false)} className="group flex h-13 items-center gap-2 border-b border-line">
+            <NavLink key={section.to} to={section.to} onClick={() => setOpen(false)} className="group flex h-13 items-center gap-3 border-b border-line">
               <span className="font-medium">{section.name}</span>
-              <Dot className="size-1.5 opacity-0 group-aria-[current=page]:opacity-100" />
+              <Here className="w-5" />
               {!section.ready && <span className="ml-auto text-sm text-ink-3">Coming soon</span>}
             </NavLink>
           ))}
-          <Button look="soft" to="/notes/upload" onClick={() => setOpen(false)} className="mt-5 w-full">Upload notes</Button>
+          <p className="mb-2 mt-5 font-medium">Light</p>
+          <LightSwitch />
+          <Button to="/notes/upload" onClick={() => setOpen(false)} className="mt-5 w-full">Upload notes</Button>
         </nav>
       )}
     </header>
@@ -71,15 +74,22 @@ function TopBar() {
 
 function Footer() {
   return (
-    <footer className="mt-auto border-t border-line">
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-3 py-8">
-        <p className="text-ink-2">{TAGLINE}</p>
-        <nav aria-label="Pages, again" className="-mx-2 flex flex-wrap">
-          {sections.filter((section) => section.ready).map((section) => (
-            <Link key={section.to} to={section.to} className="flex h-11 items-center rounded-lg px-2 text-ink-2 hover:text-ink">{section.name}</Link>
-          ))}
-          <Link to="/notes/upload" className="flex h-11 items-center rounded-lg px-2 text-ink-2 hover:text-ink">Upload notes</Link>
-        </nav>
+    <footer data-quiet="8" className="relative mt-auto border-t border-line/70 bg-night/40">
+      <div className="wrap grid gap-8 py-10 lg:grid-cols-[1fr_auto] lg:items-end lg:py-12">
+        <div>
+          <Logo className="w-fit" />
+          <p className="mt-3 text-ink-2">{TAGLINE}</p>
+          <nav aria-label="Pages, again" className="-mx-2 mt-3 flex flex-wrap">
+            {sections.filter((section) => section.ready).map((section) => (
+              <Link key={section.to} to={section.to} className="flex h-11 items-center rounded-lg px-2 text-ink-2 transition-colors duration-150 hover:text-ink">{section.name}</Link>
+            ))}
+            <Link to="/notes/upload" className="flex h-11 items-center rounded-lg px-2 text-ink-2 transition-colors duration-150 hover:text-ink">Upload notes</Link>
+          </nav>
+        </div>
+        <div className="lg:w-80">
+          <p className="mb-2 font-medium">Light of the page</p>
+          <LightSwitch />
+        </div>
       </div>
     </footer>
   );
@@ -88,7 +98,7 @@ function Footer() {
 export function Layout({ children }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#content" className="sr-only z-30 rounded-lg bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#content" className="sr-only z-30 rounded-lg bg-beam px-4 py-3 text-deep focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       <TopBar />
@@ -98,13 +108,13 @@ export function Layout({ children }) {
   );
 }
 
-/** The band on top of a page: the way back, the name of the page with its `sign`, and a switch or button on the right. */
+/** The top of a page, where the light is strongest: the way back, the name of the page with its `sign`, and a switch or button on the right. */
 export function PageHead({ title, text, back = [], sign, children }) {
   return (
-    <div className="bg-tint-1">
-      <div className="wrap py-6 lg:py-10">
+    <div>
+      <div className="wrap py-7 lg:py-14">
         {back.length > 0 && (
-          <nav aria-label="Way back" className="-mx-2 -mt-2 mb-1 flex flex-wrap items-center lg:mb-2">
+          <nav aria-label="Way back" data-quiet className="-mx-2 -mt-2 mb-1 flex w-fit flex-wrap items-center lg:mb-2">
             {back.map(({ to, name }) => (
               <span key={to} className="flex items-center">
                 <Link to={to} className="flex h-11 items-center rounded-lg px-2 text-ink-2 transition-colors duration-150 hover:text-ink">{name}</Link>
@@ -114,10 +124,10 @@ export function PageHead({ title, text, back = [], sign, children }) {
           </nav>
         )}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-          <div className="flex min-w-0 items-start gap-4 lg:items-center lg:gap-6">
+          <div data-quiet className="flex min-w-0 items-start gap-4 lg:items-center lg:gap-6">
             {sign}
             <div className="min-w-0">
-              <h1 className="wide break-words text-2xl font-semibold lg:text-3xl">{title}</h1>
+              <h1 className="wide break-words text-[32px] font-semibold leading-[38px] tracking-[-0.015em] lg:text-[52px] lg:leading-[58px]">{title}</h1>
               {text && <p className="mt-1 text-ink-2 lg:text-lg">{text}</p>}
             </div>
           </div>
@@ -129,5 +139,5 @@ export function PageHead({ title, text, back = [], sign, children }) {
 }
 
 export function PageBody({ className = '', ...props }) {
-  return <div className={`wrap pb-16 pt-6 lg:pb-24 lg:pt-10 ${className}`} {...props} />;
+  return <div data-calm className={`wrap pb-16 pt-2 lg:pb-24 lg:pt-4 ${className}`} {...props} />;
 }

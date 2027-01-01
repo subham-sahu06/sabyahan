@@ -2,10 +2,12 @@ import { useSearchParams } from 'react-router';
 import { Layout, PageBody, PageHead } from '../components/Layout.jsx';
 import { NoteList } from '../components/NoteList.jsx';
 import { PaperList } from '../components/PaperList.jsx';
+import { PlaceGroups } from '../components/PlaceCards.jsx';
 import { SearchBox } from '../components/SearchBox.jsx';
 import { Button, ListHead, LoadError, Loading, Message } from '../components/ui.jsx';
 import { useApi, useTitle } from '../lib/hooks.js';
 import { PART_NAMES } from '../lib/paper-options.js';
+import { findPlaces } from '../lib/people.js';
 
 export function Search() {
   const [params] = useSearchParams();
@@ -17,7 +19,8 @@ export function Search() {
     if (!words) return <Message title="What are you looking for?" text="Type a subject, a subject code or a name" />;
     if (error) return <LoadError error={error} retry={retry} />;
     if (!data || loading) return <Loading />;
-    if (!data.notes.length && !data.papers.length) {
+    const places = findPlaces(words);
+    if (!data.notes.length && !data.papers.length && !places.length) {
       return (
         <Message title={`Nothing found for “${words}”`} text="Check the spelling, use fewer words, or pick your semester from the list">
           <Button to="/pyq/mid">Go to PYQ</Button>
@@ -41,6 +44,7 @@ export function Search() {
             {show(found)}
           </section>
         ))}
+        {places.length > 0 && <PlaceGroups groups={places} />}
         {data.hasMore && <p className="text-ink-2">There are more matches. Add another word to narrow them down</p>}
       </div>
     );

@@ -33,7 +33,7 @@ export function SearchBox({ initial = '', small = false }) {
           <Search size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
       ) : (
-        <button type="submit" className="absolute inset-y-1.5 right-1.5 flex items-center gap-2 rounded-lg bg-blue px-4 font-medium text-white transition-colors duration-150 hover:bg-blue-dark">
+        <button type="submit" className="absolute inset-y-1.5 right-1.5 flex items-center gap-2 rounded-lg bg-beam px-4 font-medium text-deep transition-colors duration-150 hover:bg-beam-2">
           <Search size={18} strokeWidth={1.5} aria-hidden="true" />
           Search
         </button>

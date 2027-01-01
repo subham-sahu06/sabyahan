@@ -38,7 +38,7 @@ function Facts({ facts }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
       {facts.map(({ name, value, text }) => (
-        <div key={name} className="min-w-0 rounded-2xl border border-line p-5 xl:p-6">
+        <div key={name} className="min-w-0 card rounded-2xl p-5 xl:p-6">
           <dt className="text-sm text-ink-2">{name}</dt>
           <dd>
             <p className="mt-1 text-lg font-semibold">{value}</p>
@@ -89,7 +89,7 @@ function Opportunity({ item }) {
           </Rows>
         </div>
         {Object.values(videos).some((list) => list.length > 0) && (
-          <section className="mt-12 rounded-3xl bg-mist p-5 sm:p-8 lg:mt-16">
+          <section className="mt-12 rounded-3xl bg-card p-5 sm:p-8 lg:mt-16">
             <h2 className="wide mb-6 text-2xl font-semibold">Free videos</h2>
             <VideoColumns videos={videos} />
           </section>

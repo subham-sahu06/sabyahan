@@ -22,7 +22,7 @@ export function FilterBar({ title, fields, picked, disabled, onPick, onClear }) 
             disabled={disabled || !shown.length}
             onChange={(event) => onPick(name, event.target.value)}
             className={`lg:flex-1 ${wide ? 'col-span-2' : ''} ${all ? '' : 'max-lg:hidden'}`}
-            look={all && value ? 'border-blue bg-tint-1 font-medium text-blue-dark' : 'border-line-2'}
+            look={all && value ? 'border-glow bg-lit-1 font-medium text-glow' : 'border-line-2'}
           >
             {all && <option value="">{all}</option>}
             {shown.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

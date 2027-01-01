@@ -1,6 +1,9 @@
 import { PART_NAMES } from './paper-options.js';
 
-/** What SabYahan is for, in one line: on Home, in the footer and in the browser tab. */
+/** The name of the site. Lumen is light, and a semester is what a student lives in. */
+export const NAME = 'Lumester';
+
+/** What it is for, in one line: on Home, in the footer and in the browser tab. */
 export const TAGLINE = 'From your first semester to your first job';
 
 /** The six cards on Home, each with two rows, and the links in the menu. `ready` goes on when a page is built. */
@@ -35,11 +38,11 @@ export const sections = [
   {
     to: '/people',
     name: 'People',
-    text: 'Cabins and meeting times',
-    ready: false,
+    text: 'Who sits in which room',
+    ready: true,
     rows: [
       { to: '/people', name: 'Faculty' },
-      { to: '/people', name: 'Batch coordinators' },
+      { to: '/people#coordinators', name: 'Batch coordinators' },
     ],
   },
   {

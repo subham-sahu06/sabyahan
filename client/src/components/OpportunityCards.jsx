@@ -7,10 +7,10 @@ import { outside } from './ui.jsx';
 export function DateTile({ item, className = '' }) {
   const { label, date, note } = dateOf(item);
   return (
-    <div className={`shrink-0 whitespace-nowrap rounded-xl bg-tint-2 px-4 py-3 ${className}`}>
+    <div className={`shrink-0 whitespace-nowrap rounded-xl bg-lit-2 px-4 py-3 ${className}`}>
       <div>
         <p className="text-sm">{label}</p>
-        <p className="wide text-2xl font-semibold tabular-nums text-blue-dark">{date}</p>
+        <p className="wide text-2xl font-semibold tabular-nums text-glow">{date}</p>
       </div>
       <p className="text-sm">{note}</p>
     </div>
@@ -34,7 +34,7 @@ export function OpportunityList({ items }) {
         <li key={item.slug}>
           <Link
             to={`/opportunities/${item.slug}`}
-            className="group grid items-center gap-4 rounded-2xl border border-line bg-white p-3 transition-colors duration-150 hover:border-blue lg:grid-cols-[10rem_5fr_3fr_3fr_auto] lg:gap-6"
+            className="group grid items-center gap-4 card rounded-2xl p-3 transition-colors duration-150 hover:border-glow lg:grid-cols-[10rem_5fr_3fr_3fr_auto] lg:gap-6"
           >
             <DateTile item={item} className="flex items-end justify-between lg:block" />
             <div className="min-w-0 px-2 lg:px-0">
@@ -45,7 +45,7 @@ export function OpportunityList({ items }) {
               <Short name="You get" text={item.gets} />
               <Short name="For" text={item.who} />
             </div>
-            <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" className="mr-3 hidden text-ink-3 transition-colors duration-150 group-hover:text-blue-dark lg:block" />
+            <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" className="mr-3 hidden text-ink-3 transition-colors duration-150 group-hover:text-glow lg:block" />
           </Link>
         </li>
       ))}
@@ -60,9 +60,9 @@ function VideoLink({ video: { id, title, channel, length } }) {
     <a
       href={`https://www.youtube.com/watch?v=${id}`}
       {...outside}
-      className="group flex min-w-0 gap-4 rounded-2xl border border-line bg-white p-4 transition-colors duration-150 hover:border-blue"
+      className="group flex min-w-0 gap-4 card rounded-2xl p-4 transition-colors duration-150 hover:border-glow"
     >
-      <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-2 text-blue-dark transition-colors duration-150 group-hover:bg-blue group-hover:text-white">
+      <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lit-2 text-glow transition-colors duration-150 group-hover:bg-beam group-hover:text-deep">
         <Play size={18} fill="currentColor" strokeWidth={0} className="ml-0.5" />
       </span>
       <span className="min-w-0">

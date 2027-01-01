@@ -10,7 +10,7 @@ function PaperRow({ paper, details, showCode }) {
         <div className="flex min-w-0 grow basis-32 flex-wrap items-baseline gap-x-4 @max-[335px]:justify-between @min-[336px]:block">
           <p className="text-lg font-semibold tabular-nums">
             {paper.examYear}
-            {showCode && <span className="ml-3 text-base font-medium text-blue-dark">{paper.subjectCode}</span>}
+            {showCode && <span className="ml-3 text-base font-medium text-glow">{paper.subjectCode}</span>}
           </p>
           {details.filter(Boolean).map((detail) => <p key={detail} className="text-sm text-ink-2">{detail}</p>)}
         </div>

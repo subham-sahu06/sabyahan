@@ -4,11 +4,11 @@ import { Link } from 'react-router';
 const base =
   'inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100';
 const looks = {
-  solid: 'px-4 bg-blue text-white hover:bg-blue-dark',
-  soft: 'px-4 bg-tint-2 text-blue-dark hover:bg-blue hover:text-white',
-  line: 'px-4 border border-line-2 bg-white text-ink hover:border-ink',
-  danger: 'px-4 border border-line-2 bg-white text-red hover:border-red',
-  quiet: 'px-2 text-blue-dark hover:underline underline-offset-4',
+  solid: 'px-4 bg-beam text-deep hover:bg-beam-2',
+  soft: 'px-4 bg-lit-2 text-glow hover:bg-beam hover:text-deep',
+  line: 'px-4 border border-line-2 bg-card text-ink hover:border-ink',
+  danger: 'px-4 border border-line-2 bg-card text-red hover:border-red',
+  quiet: 'px-2 text-glow hover:underline underline-offset-4',
 };
 
 /** For a link to another website. It opens next to this one, so the student does not lose the page. */
@@ -24,7 +24,7 @@ export function Button({ look = 'solid', to, href, className = '', ...props }) {
 /** Two or three choices side by side, one of them open. An item with `to` is a link, any other a button. A count of null is still loading. */
 export function Switch({ label, items, className = '' }) {
   return (
-    <div role="group" aria-label={label} className={`grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-white p-1 ${className}`}>
+    <div role="group" aria-label={label} className={`grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-card p-1 ${className}`}>
       {items.map(({ key, name, count, open, to, onClick }) => {
         const Item = to ? Link : 'button';
         const kind = to ? { to, onClick, 'aria-current': open ? 'page' : undefined } : { type: 'button', onClick, 'aria-pressed': open };
@@ -33,11 +33,11 @@ export function Switch({ label, items, className = '' }) {
             key={key}
             {...kind}
             className={`flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 transition-colors duration-150 sm:px-5 ${
-              open ? 'bg-blue font-medium text-white' : 'text-ink-2 hover:bg-mist hover:text-ink'
+              open ? 'bg-beam font-medium text-deep' : 'text-ink-2 hover:bg-lit-1 hover:text-ink'
             }`}
           >
             {name}
-            {count !== undefined && <span className={`text-sm tabular-nums ${open ? 'text-tint-2' : 'text-ink-3'}`}>{count ?? '\u2007\u2007'}</span>}
+            {count !== undefined && <span className={`text-sm tabular-nums ${open ? 'text-deep' : 'text-ink-3'}`}>{count ?? '\u2007\u2007'}</span>}
           </Item>
         );
       })}
@@ -45,9 +45,9 @@ export function Switch({ label, items, className = '' }) {
   );
 }
 
-/** A white card with a hairline edge that holds a form or a long list. */
+/** A card that holds a form or a long list. */
 export function Panel({ className = '', ...props }) {
-  return <div className={`overflow-hidden rounded-2xl border border-line bg-white ${className}`} {...props} />;
+  return <div className={`overflow-hidden card rounded-2xl ${className}`} {...props} />;
 }
 
 /** The name of a list, and on the right how many it holds or what to do. */
@@ -63,7 +63,7 @@ export function ListHead({ title, note, children }) {
 
 export function Message({ title, text, children }) {
   return (
-    <div className="settle rounded-2xl bg-mist px-5 py-8 sm:px-8 sm:py-12">
+    <div className="settle rounded-2xl bg-card px-5 py-8 sm:px-8 sm:py-12">
       <h2 className="text-xl font-semibold">{title}</h2>
       {text && <p className="mt-1 max-w-lg text-ink-2">{text}</p>}
       {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
@@ -87,7 +87,7 @@ export function Loading({ cards = 6, className = 'sm:grid-cols-2 lg:grid-cols-3'
     <div role="status">
       <span className="sr-only">Loading</span>
       <div aria-hidden="true" className={`grid gap-4 lg:gap-6 ${className}`}>
-        {Array.from({ length: cards }, (_, i) => <div key={i} className="h-52 rounded-2xl bg-mist" />)}
+        {Array.from({ length: cards }, (_, i) => <div key={i} className="h-52 rounded-2xl bg-card" />)}
       </div>
     </div>
   );

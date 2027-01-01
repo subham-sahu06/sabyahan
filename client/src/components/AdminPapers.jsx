@@ -168,7 +168,7 @@ export function AdminPapers({ username, onLoggedOut }) {
       <AdminHead title="Papers" username={username} onLoggedOut={onLoggedOut} />
       <PageBody>
         <Switch label="Lists" items={parts} className="mb-8 lg:w-fit" />
-        {notice && <p role="status" className="settle mb-6 rounded-xl bg-tint-1 px-4 py-3 font-medium text-blue-dark">{notice}</p>}
+        {notice && <p role="status" className="settle mb-6 rounded-xl bg-lit-1 px-4 py-3 font-medium text-glow">{notice}</p>}
         {body()}
       </PageBody>
     </Layout>

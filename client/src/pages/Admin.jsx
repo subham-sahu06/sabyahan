@@ -35,7 +35,7 @@ function Login({ onLogin }) {
     <Layout>
       <PageHead title="Admin login" text="Only the admin logs in. Students can read, download and upload without any account" />
       <PageBody>
-        <form onSubmit={submit} noValidate className="max-w-md space-y-5 rounded-2xl border border-line p-5 sm:p-8">
+        <form onSubmit={submit} noValidate className="max-w-md space-y-5 card rounded-2xl p-5 sm:p-8">
           <Field label="Username">
             {(aria) => <input {...aria} autoComplete="username" autoCapitalize="none" spellCheck="false" value={username} onChange={(event) => setUsername(event.target.value)} className="control" />}
           </Field>

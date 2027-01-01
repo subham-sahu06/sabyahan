@@ -1,13 +1,13 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Button, outside } from './ui.jsx';
 
-// The blue gets deeper with every stage, as it does with every year on the PYQ page.
-const tints = ['bg-tint-1', 'bg-tint-2', 'bg-tint-3', 'bg-tint-4'];
+// The boxes get a little lighter with every stage, as they do with every year on the PYQ page.
+const tints = ['bg-lit-1', 'bg-lit-2', 'bg-lit-3', 'bg-lit-4'];
 
 function Step({ number, step: { name, text, link }, tint }) {
   return (
     <li className={`flex min-w-0 gap-3 rounded-2xl p-5 md:flex-col md:gap-2 xl:p-6 ${tint}`}>
-      <span className="wide w-10 shrink-0 text-2xl/[26px] font-semibold tabular-nums text-blue-dark md:w-auto md:text-3xl">{number}</span>
+      <span className="wide w-10 shrink-0 text-2xl/[26px] font-semibold tabular-nums text-glow md:w-auto md:text-3xl">{number}</span>
       <div className="flex min-w-0 flex-1 flex-col items-start">
         <h3 className="text-lg font-semibold">{name}</h3>
         <p className="mt-1 text-pretty text-ink-2">{text}</p>

@@ -3,7 +3,7 @@ import { config } from '../config.js';
 import { Admin } from '../models/admin.js';
 import { HttpError } from './http-error.js';
 
-const COOKIE = 'sabyahan_admin';
+const COOKIE = 'lumester_admin';
 const HOURS = 12;
 
 const cookieOptions = () => ({

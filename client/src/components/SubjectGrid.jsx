@@ -5,7 +5,7 @@ export function CardGrid({ as: List = 'div', children }) {
 
 /** A subject or branch code, always in the same place and in the same look, so the eye finds it first. */
 export function Code({ children }) {
-  return <span className="wide rounded-md bg-tint-2 px-2.5 py-1 font-semibold tabular-nums text-blue-dark">{children}</span>;
+  return <span className="wide rounded-md bg-lit-2 px-2.5 py-1 font-semibold tabular-nums text-glow">{children}</span>;
 }
 
 /**
@@ -14,7 +14,7 @@ export function Code({ children }) {
  */
 export function SubjectCard({ codes, name, text, children }) {
   return (
-    <section className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 rounded-2xl border border-line bg-white p-5 lg:p-6">
+    <section className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 card rounded-2xl p-5 lg:p-6">
       <div className="pb-4">
         <p className="flex flex-wrap gap-2">
           <span className="sr-only">Subject code </span>

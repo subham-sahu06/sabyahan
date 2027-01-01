@@ -1,8 +1,8 @@
-# SabYahan
+# Lumester
 
 From your first semester to your first job.
 
-A website where college students find notes, old papers and faculty details without making an account.
+A website where college students find notes, old papers and the rooms of their teachers without making an account.
 
 ## Run it on your computer
 
@@ -31,8 +31,18 @@ You need Node 22 or newer, and Docker for the local database.
 - Set `STORAGE=s3` and fill in the `S3_` values.
 - If the host puts a proxy in front of the server, set `TRUST_PROXY=1`, so upload and login limits count each visitor and not the proxy.
 
+## The light
+
+Every page lies on moving light. Students choose how much of it they want, at the top or at the end of each page, and their browser remembers it.
+
+- Bright: strong light that runs down the page.
+- Mild: soft light that bends towards the mouse or the finger.
+- Low: almost dark. Only the mouse or the finger brings light.
+
+It stands still for people who switched off movement on their device, and it gets simpler by itself on a slow computer. The drawing is in `client/src/lib/light-field.js`.
+
 ## Folders
 
-- `client/` is the React site.
+- `client/` is the React site. Its name is in `client/src/lib/sections.js`, the list of rooms and people in `client/src/lib/people.js`.
 - `server/src/routes` holds the API, `server/src/models` the database models.
 - `server/src/storage` is the only place that saves, reads or deletes PDF files.

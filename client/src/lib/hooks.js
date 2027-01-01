@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';
-import { TAGLINE } from './sections.js';
+import { NAME, TAGLINE } from './sections.js';
 
 export function useTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} · SabYahan` : `SabYahan · ${TAGLINE}`;
+    document.title = title ? `${title} · ${NAME}` : `${NAME} · ${TAGLINE}`;
   }, [title]);
 }
 

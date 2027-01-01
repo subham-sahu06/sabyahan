@@ -9,9 +9,9 @@ import { samplePdf } from '../scripts/sample-pdf.js';
 export async function startTestApp(name, limits) {
   config.sessionSecret = 'only-for-tests';
   config.storage = 'local';
-  config.uploadsDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sabyahan-test-'));
+  config.uploadsDir = await fs.mkdtemp(path.join(os.tmpdir(), 'lumester-test-'));
   const base = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017';
-  await mongoose.connect(`${base}/sabyahan_test_${name}`, { serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(`${base}/lumester_test_${name}`, { serverSelectionTimeoutMS: 5000 });
   await mongoose.connection.dropDatabase();
 
   const { createApp } = await import('../src/app.js');

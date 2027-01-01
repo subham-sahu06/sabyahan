@@ -12,7 +12,7 @@ const unique = (values) => [...new Set(values)].sort();
 function ChoiceBox({ type, checked, onChange, children, ...input }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3">
-      <input type={type} checked={checked} onChange={onChange} className="size-5 shrink-0 accent-blue" {...input} />
+      <input type={type} checked={checked} onChange={onChange} className="size-5 shrink-0 accent-beam" {...input} />
       <span className={`min-w-0 break-words ${checked ? 'font-medium' : ''}`}>{children}</span>
     </label>
   );

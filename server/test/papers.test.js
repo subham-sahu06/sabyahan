@@ -302,7 +302,7 @@ test('importing twice adds 19 and then 0, and clearing sample notes leaves paper
     assert.ok(stored.every((paper) => paper.maxMarks === 50 && paper.minutes === 150));
     assert.ok(!JSON.stringify([stored, await list()]).includes('qCode'), 'the question paper code is never stored or sent');
 
-    const uri = `${process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017'}/sabyahan_test_papers`;
+    const uri = `${process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017'}/lumester_test_papers`;
     const env = { ...process.env, MONGODB_URI: uri, UPLOADS_DIR: config.uploadsDir, STORAGE: 'local' };
     await promisify(execFile)(process.execPath, [path.join(import.meta.dirname, '../scripts/seed.js'), '--clear'], { env });
     assert.equal((await list('mid')).length, 8);

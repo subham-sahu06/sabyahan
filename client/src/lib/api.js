@@ -1,3 +1,5 @@
+import { NAME } from './sections.js';
+
 export class ApiError extends Error {
   constructor(message, status, fields = {}) {
     super(message);
@@ -6,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-const OFFLINE = 'Could not reach SabYahan. Check your internet and try again';
+const OFFLINE = `Could not reach ${NAME}. Check your internet and try again`;
 
 export async function api(path, { method = 'GET', body, signal } = {}) {
   let response;

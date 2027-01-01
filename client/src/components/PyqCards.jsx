@@ -3,14 +3,14 @@ import { ChevronRight } from 'lucide-react';
 import { papersText } from '../lib/paper-options.js';
 import { CardGrid, Code } from './SubjectGrid.jsx';
 
-// The blue gets deeper from the 1st year to the last.
-const yearTint = (year) => ['bg-tint-1', 'bg-tint-2', 'bg-tint-3', 'bg-tint-4'][Math.min(year, 4) - 1];
+// The boxes get a little lighter from the 1st year to the last.
+const yearTint = (year) => ['bg-lit-1', 'bg-lit-2', 'bg-lit-3', 'bg-lit-4'][Math.min(year, 4) - 1];
 const shortNumber = (card) => card.number.replace(' and ', ' & ');
 
 /** The number of the semester, small, next to the name of its page. */
 export function SemesterSign({ card }) {
   return (
-    <span aria-hidden="true" className={`wide flex h-16 min-w-16 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 text-3xl font-semibold text-blue-dark lg:h-20 lg:min-w-20 ${yearTint(Math.max(card.year, 2))}`}>
+    <span aria-hidden="true" className={`wide flex h-16 min-w-16 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 text-3xl font-semibold text-glow lg:h-20 lg:min-w-20 ${yearTint(Math.max(card.year, 2))}`}>
       {shortNumber(card)}
     </span>
   );
@@ -18,9 +18,9 @@ export function SemesterSign({ card }) {
 
 function SemesterTile({ card, to }) {
   return (
-    <Link to={to} className={`group flex min-h-36 min-w-0 flex-col rounded-xl p-4 transition-colors duration-150 hover:bg-blue hover:text-white ${yearTint(card.year)}`}>
+    <Link to={to} className={`group flex min-h-36 min-w-0 flex-col rounded-xl p-4 transition-colors duration-150 hover:bg-beam hover:text-deep ${yearTint(card.year)}`}>
       <span className="text-sm">Semester</span>
-      <span className="wide whitespace-nowrap text-[44px] font-semibold leading-[52px] tabular-nums text-blue-dark transition-colors duration-150 group-hover:text-white">
+      <span className="wide whitespace-nowrap text-[44px] font-semibold leading-[52px] tabular-nums text-glow transition-colors duration-150 group-hover:text-deep">
         {shortNumber(card)}
       </span>
       <span className="mt-auto pt-2 text-sm">{card.yearText}</span>
@@ -72,7 +72,7 @@ export function StreamCards({ streams, linkTo }) {
   return (
     <div className={`grid gap-4 md:grid-cols-2 lg:gap-6 ${grid}`}>
       {streams.map(({ slug, name, count, semesters }) => (
-        <section key={slug} className={`flex flex-col rounded-3xl border border-line bg-white p-3 ${first}`}>
+        <section key={slug} className={`flex flex-col card rounded-3xl p-3 ${first}`}>
           <div className="flex items-baseline justify-between gap-4 px-3 pb-4 pt-3">
             <h2 className="wide text-2xl font-semibold">{name}</h2>
             <p className="tabular-nums text-ink-2">{papersText(count)}</p>
@@ -89,7 +89,7 @@ export function BranchCards({ cards, linkTo }) {
     <CardGrid as="ul">
       {cards.map((card) => (
         <li key={card.slug} className="grid">
-          <Link to={linkTo(card)} className="flex min-w-0 flex-col rounded-2xl border border-line bg-white p-5 transition-colors duration-150 hover:border-blue lg:p-6">
+          <Link to={linkTo(card)} className="flex min-w-0 flex-col card rounded-2xl p-5 transition-colors duration-150 hover:border-glow lg:p-6">
             {card.code && <span className="mb-3 flex"><Code>{card.code}</Code></span>}
             <span className="break-words text-xl font-semibold">{card.name}</span>
             <span className="mt-auto flex items-center justify-between pt-1 tabular-nums text-ink-2">

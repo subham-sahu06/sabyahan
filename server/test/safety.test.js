@@ -48,7 +48,7 @@ test('every admin route needs a login', async () => {
     const res = method === 'GET' ? await app.get(route) : await app.send(method, route);
     assert.equal(res.status, 401, `${method} ${route}`);
   }
-  assert.equal((await app.get('/api/admin/me', 'sabyahan_admin=forged.token.here')).status, 401);
+  assert.equal((await app.get('/api/admin/me', 'lumester_admin=forged.token.here')).status, 401);
 });
 
 test('the password is stored as a hash and the cookie is locked down', async () => {
