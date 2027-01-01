@@ -12,7 +12,7 @@ export function Code({ children }) {
  * One subject with everything under it. A subject whose code changed carries both codes.
  * Cards in one row share their lines, so the papers start at the same height even when a name is long.
  */
-export function SubjectCard({ codes, name, text, children }) {
+export function SubjectCard({ codes, name, lines = [], children }) {
   return (
     <section className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 card rounded-2xl p-5 lg:p-6">
       <div className="pb-4">
@@ -21,7 +21,7 @@ export function SubjectCard({ codes, name, text, children }) {
           {codes.map((code) => <Code key={code}>{code}</Code>)}
         </p>
         <h3 className="mt-3 break-words text-xl font-semibold">{name}</h3>
-        {text && <p className="mt-1 text-sm text-ink-2">{text}</p>}
+        {lines.map((line) => <p key={line} className="mt-1 text-sm text-ink-2">{line}</p>)}
       </div>
       <ul className="divide-y divide-line border-t border-line *:py-4 *:last:pb-0">{children}</ul>
     </section>

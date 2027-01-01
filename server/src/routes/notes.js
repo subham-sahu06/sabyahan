@@ -4,11 +4,11 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { HttpError } from '../lib/http-error.js';
-import { cleanText, parseNoteFields } from '../lib/note-fields.js';
+import { ALL_BRANCHES, cleanText, parseNoteFields } from '../lib/note-fields.js';
 import { isPdf } from '../lib/pdf.js';
 import { sendPdf } from '../lib/send-pdf.js';
 import { receivePdf } from '../lib/upload.js';
-import { Note, noteFileName, publicNote } from '../models/note.js';
+import { Note, NOTE_ORDER, noteFileName, publicNote } from '../models/note.js';
 import { storage } from '../storage/index.js';
 
 const PAGE_SIZE = 40;
@@ -50,14 +50,14 @@ export function noteRoutes({ uploadsPerHour }) {
     const filter = { status: 'approved' };
     for (const field of ['stream', 'branch', 'subject', 'subjectCode']) {
       const value = cleanText(req.query[field]);
-      if (value) filter[field] = value;
+      if (value) filter[field] = field === 'branch' ? { $in: [value, ALL_BRANCHES] } : value;
     }
     if (req.query.semester) filter.semester = Number(req.query.semester) || 0;
     const page = Math.min(Math.max(Math.trunc(Number(req.query.page)) || 1, 1), 1000);
 
     const [notes, total] = await Promise.all([
       Note.find(filter)
-        .sort({ subject: 1, subjectCode: 1, semester: 1, branch: 1, stream: 1, year: -1, _id: 1 })
+        .sort(NOTE_ORDER)
         .skip((page - 1) * PAGE_SIZE)
         .limit(PAGE_SIZE),
       Note.countDocuments(filter),

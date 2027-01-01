@@ -1,3 +1,6 @@
+/** The branch of notes that every branch studies from, like all of the 1st year in B.Tech. */
+export const ALL_BRANCHES = 'All branches';
+
 export const FIELDS = [
   { name: 'stream', label: 'Stream', all: 'All streams' },
   { name: 'branch', label: 'Branch', all: 'All branches' },
@@ -8,11 +11,15 @@ export const FIELDS = [
 
 const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;
 
+/** Does a row belong to this choice? Notes for all branches belong to every branch. */
+export const fits = (row, name, value) => String(row[name]) === value || (name === 'branch' && row.branch === ALL_BRANCHES);
+
 /** Values for one dropdown, narrowed by the dropdowns above it. */
 export function optionsFor(combinations, picked, index) {
   const above = FIELDS.slice(0, index).filter(({ name }) => picked[name]);
-  const rows = combinations.filter((row) => above.every(({ name }) => String(row[name]) === picked[name]));
-  return [...new Set(rows.map((row) => String(row[FIELDS[index].name])))].sort(byName);
+  const rows = combinations.filter((row) => above.every(({ name }) => fits(row, name, picked[name])));
+  // "All branches" is already the first choice of its dropdown.
+  return [...new Set(rows.map((row) => String(row[FIELDS[index].name])))].filter((value) => value !== ALL_BRANCHES).sort(byName);
 }
 
 /** Applies a choice, drops choices below it that no longer fit, and fills in what has only one answer. */

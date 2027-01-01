@@ -46,12 +46,20 @@ export const PLACES = [
     ],
   },
   {
-    id: 'coordinators',
-    name: 'HoD and coordinators',
+    id: 'hod',
+    name: 'HoD and MCA coordinator',
     places: [
       { building: GALLERIA, room: '306', people: [{ name: 'Dr. Brojo Kishore Mishra', role: 'HoD, School of Computer Science and Engineering' }] },
-      { building: GALLERIA, room: '305', people: [{ name: 'Prof. Ashish Kumar Dass', role: '1st year batch coordinator, Assistant Professor' }] },
       { building: GALLERIA, room: '312', people: [{ name: 'Dr. Sunil Kumar Nahak', role: 'MCA course coordinator, Computer Science and Engineering' }] },
+    ],
+  },
+  {
+    id: 'coordinators',
+    name: 'Batch coordinators',
+    // On a laptop these two groups share a row as long as they fill it.
+    beside: 'hod',
+    places: [
+      { building: GALLERIA, room: '305', people: [{ name: 'Prof. Ashish Kumar Dass', role: '1st year batch coordinator, Assistant Professor' }] },
     ],
   },
   {

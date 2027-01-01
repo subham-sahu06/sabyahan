@@ -1,4 +1,4 @@
-import { optionsFor } from '../lib/note-options.js';
+import { fits, optionsFor } from '../lib/note-options.js';
 import { SelectField, TextField } from './Field.jsx';
 import { FormPart } from './ui.jsx';
 
@@ -7,7 +7,7 @@ const years = Array.from({ length: 12 }, (_, i) => thisYear - i);
 const semesters = Array.from({ length: 10 }, (_, i) => i + 1);
 
 export const emptyNote = {
-  stream: '', branch: '', subject: '', subjectCode: '', semester: '',
+  stream: '', branch: '', subject: '', subjectCode: '', title: '', semester: '',
   contributorName: '', contributorBranch: '', year: '',
 };
 
@@ -18,7 +18,7 @@ export function NoteFields({ values, errors, onChange, combinations = [], own = 
     if (name === 'branch' && values.contributorBranch === values.branch) next.contributorBranch = value;
     if (name === 'subject') {
       const known = combinations.filter(
-        (row) => row.subject === value && (!next.branch || row.branch === next.branch) && (!next.stream || row.stream === next.stream),
+        (row) => row.subject === value && (!next.branch || fits(row, 'branch', next.branch)) && (!next.stream || row.stream === next.stream),
       );
       if (known.length === 1) {
         next.subjectCode ||= known[0].subjectCode;
@@ -46,6 +46,7 @@ export function NoteFields({ values, errors, onChange, combinations = [], own = 
           <TextField label="Subject code" className="sm:col-span-2" maxLength={20} autoCapitalize="characters" suggestions={optionsFor(combinations, values, 3)} {...field('subjectCode')} />
           <SelectField label="Semester" className="sm:col-span-3" options={semesters} {...field('semester')} />
           <SelectField label="Year of the notes" className="sm:col-span-3" options={yearOptions} {...field('year')} />
+          <TextField label="Module or topic (optional)" className="sm:col-span-6" hint="If the PDF is only one part, like Module 1: Laser" maxLength={80} {...field('title')} />
         </div>
       </FormPart>
       <FormPart title="Shared by">

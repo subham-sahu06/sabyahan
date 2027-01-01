@@ -2,7 +2,7 @@ import express from 'express';
 import { OPEN_ELECTIVE } from '../lib/first-year.js';
 import { cleanText } from '../lib/note-fields.js';
 import { publicBranchNames } from '../models/branch.js';
-import { Note, publicNote } from '../models/note.js';
+import { Note, NOTE_ORDER, publicNote } from '../models/note.js';
 import { branchesByStream, LIST_ORDER, Paper, publicPaper } from '../models/paper.js';
 
 const LIMIT = 40;
@@ -26,10 +26,10 @@ export function searchRoutes() {
     const query = cleanText(req.query.q).slice(0, 100);
     if (!query) return res.json({ notes: [], papers: [], branchNames: {}, hasMore: false });
 
-    const fields = ['subject', 'subjectCode', 'branch', 'stream', 'contributorName'];
+    const fields = ['subject', 'subjectCode', 'title', 'branch', 'stream', 'contributorName'];
     const [notes, papers, streams, names] = await Promise.all([
       Note.find({ status: 'approved', ...everyWord(query, fields) })
-        .sort({ subject: 1, subjectCode: 1, semester: 1, branch: 1, stream: 1, year: -1, _id: 1 })
+        .sort(NOTE_ORDER)
         .limit(LIMIT + 1),
       Paper.find(everyWord(query, ['subject', 'subjectCode'], openElective)).sort(LIST_ORDER).limit(LIMIT + 1),
       branchesByStream(),

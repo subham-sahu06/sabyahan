@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { pdf, startTestApp } from './helpers.js';
+import { details, pdf, startTestApp } from './helpers.js';
 
 let app;
 let cookie;
@@ -26,7 +29,7 @@ test('a note is hidden until the admin approves it, then shows everywhere', asyn
   const list = await (await app.get('/api/notes?subjectCode=DEMO-301&semester=3')).json();
   assert.equal(list.total, 1);
   assert.deepEqual(Object.keys(list.notes[0]).sort(), [
-    'branch', 'contributorBranch', 'contributorName', 'id', 'semester', 'stream', 'subject', 'subjectCode', 'year',
+    'branch', 'contributorBranch', 'contributorName', 'id', 'semester', 'stream', 'subject', 'subjectCode', 'title', 'year',
   ]);
   const { combinations } = await (await app.get('/api/notes/options')).json();
   assert.deepEqual(combinations, [
@@ -75,6 +78,24 @@ test('the admin can fix details, with the same checks', async () => {
   const good = await app.send('PUT', `/api/admin/notes/${note.id}`, { ...note, subject: 'Physics', status: 'approved' }, cookie);
   assert.equal((await good.json()).note.subject, 'Physics');
   assert.equal((await waiting()).length, 1, 'editing never publishes');
+});
+
+test('an import puts modules online in order, once, and every branch finds the 1st year', async () => {
+  const { importNotes } = await import('../src/lib/import-notes.js');
+  const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'lumester-notes-'));
+  await fs.writeFile(path.join(folder, 'notes.pdf'), pdf());
+  const titles = ['Module 2: Laser', 'Module 1: Waves'];
+  const notes = titles.map((title) => ({ ...details, file: 'notes.pdf', title, subject: 'Applied Physics', subjectCode: 'DEMO-100', semester: 1 }));
+  await fs.writeFile(path.join(folder, 'notes.json'), JSON.stringify({ notes: [...notes, { ...notes[0], title: 'x'.repeat(81) }] }));
+  assert.deepEqual(await importNotes(folder), { added: 2, skipped: 0, failed: 1 });
+  assert.deepEqual(await importNotes(folder), { added: 0, skipped: 2, failed: 1 });
+  await fs.rm(folder, { recursive: true });
+
+  const list = await (await app.get('/api/notes?subjectCode=DEMO-100&branch=Mechanical')).json();
+  assert.deepEqual(list.notes.map(({ title, branch }) => [title, branch]), [['Module 1: Waves', 'All branches'], ['Module 2: Laser', 'All branches']]);
+  const download = await app.get(`/api/notes/${list.notes[0].id}/download`);
+  assert.match(download.headers.get('content-disposition'), /Applied-Physics-DEMO-100-Module-1-Waves-Test-Verma-2025\.pdf/);
+  assert.equal((await (await app.get('/api/search?q=laser')).json()).notes.length, 1);
 });
 
 test('odd input gets a clean answer', async () => {

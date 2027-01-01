@@ -21,6 +21,7 @@ You need Node 22 or newer, and Docker for the local database.
 | `npm run seed` | Adds sample notes with made-up names |
 | `npm run seed:clear` | Deletes every sample note and its file, nothing else. PYQ papers stay |
 | `npm run pyq:import -- <folder>` | Adds question papers from a folder that holds a `papers.json`. Papers already there are skipped |
+| `npm run notes:import -- <folder>` | Puts notes online from a folder that holds a `notes.json`. Notes already there are skipped |
 | `npm test` | Tests the server. Needs the local MongoDB |
 | `npm run build` | Builds the client into `client/dist` |
 | `npm start` | Runs the server, which also serves the built client |

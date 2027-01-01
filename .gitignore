@@ -2,3 +2,5 @@ node_modules/
 dist/
 .env
 server/uploads/
+pyq-papers/
+student-notes/

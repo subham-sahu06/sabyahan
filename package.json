@@ -13,6 +13,7 @@
     "seed": "npm run seed --prefix server",
     "seed:clear": "npm run seed:clear --prefix server",
     "pyq:import": "npm run pyq:import --prefix server --",
+    "notes:import": "npm run notes:import --prefix server --",
     "test": "npm test --prefix server"
   },
   "devDependencies": {

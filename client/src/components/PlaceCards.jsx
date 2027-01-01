@@ -38,20 +38,28 @@ function PlaceCard({ place: { building, room, name, text, people = [] } }) {
 }
 
 const COLUMNS = { 1: '', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3' };
+const WIDTH = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3' };
 
-/** The places of every group, as many side by side as the group has. groups: [{ id, name, text?, places }] */
+/** Two groups share a row only when their places fill all three columns of it. */
+const shareRow = (left, right) => Boolean(left && right) && right.beside === left.id && left.places.length + right.places.length === 3;
+
+/** The places of every group, as many side by side as the group has. groups: [{ id, name, text?, beside?, places }] */
 export function PlaceGroups({ groups }) {
   return (
-    <div className="space-y-12 lg:space-y-16">
-      {groups.map(({ id, name, text, places }) => (
-        <section key={id} id={id} className="scroll-mt-6 lg:scroll-mt-24">
-          <h2 className="wide text-2xl font-semibold">{name}</h2>
-          {text && <p className="mt-1 text-ink-2">{text}</p>}
-          <ul className={`mt-5 grid gap-4 lg:gap-6 ${COLUMNS[places.length]}`}>
-            {places.map((place) => <PlaceCard key={`${place.building}${place.room}${place.name}`} place={place} />)}
-          </ul>
-        </section>
-      ))}
+    <div className="grid gap-y-12 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-16">
+      {groups.map((group, i) => {
+        const { id, name, text, places } = group;
+        const shared = shareRow(groups[i - 1], group) || shareRow(group, groups[i + 1]);
+        return (
+          <section key={id} id={id} className={`flex min-w-0 scroll-mt-6 flex-col lg:scroll-mt-24 ${WIDTH[shared ? places.length : 3]}`}>
+            <h2 className="wide text-2xl font-semibold">{name}</h2>
+            {text && <p className="mt-1 text-ink-2">{text}</p>}
+            <ul className={`mt-5 grid flex-1 gap-4 lg:gap-6 ${COLUMNS[places.length]}`}>
+              {places.map((place) => <PlaceCard key={`${place.building}${place.room}${place.name}`} place={place} />)}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

@@ -122,6 +122,7 @@ function AdminNote({ note, combinations, onChanged, onLoggedOut }) {
         <div className="min-w-0">
           <p><Code>{note.subjectCode}</Code></p>
           <h3 className="mt-3 break-words text-xl font-semibold">{note.subject}</h3>
+          {note.title && <p className="mt-1 break-words text-ink-2">{note.title}</p>}
         </div>
         {note.sample && <span className="shrink-0 text-sm text-ink-3">Sample</span>}
       </div>

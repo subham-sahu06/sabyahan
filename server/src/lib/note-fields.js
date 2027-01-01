@@ -1,6 +1,12 @@
+import { isFirstYear } from './first-year.js';
 import { HttpError } from './http-error.js';
 
 export const FIRST_YEAR = 2000;
+
+/** The branch of a note that every branch studies from. */
+export const ALL_BRANCHES = 'All branches';
+
+const MAX_TITLE = 80;
 
 const textFields = {
   stream: { label: 'stream', max: 40 },
@@ -28,6 +34,9 @@ export function parseNoteFields(body = {}) {
   }
   values.subjectCode = values.subjectCode.toUpperCase();
 
+  values.title = cleanText(body.title);
+  if (values.title.length > MAX_TITLE) errors.title = `Keep this under ${MAX_TITLE} letters`;
+
   values.semester = Number(body.semester);
   if (!Number.isInteger(values.semester) || values.semester < 1 || values.semester > 12) {
     errors.semester = 'Pick a semester';
@@ -39,5 +48,7 @@ export function parseNoteFields(body = {}) {
   }
 
   if (Object.keys(errors).length) throw new HttpError(400, 'Some details need fixing', errors);
+  // B.Tech semester 1 and 2 are the same for every branch, whatever the form says.
+  if (isFirstYear(values)) values.branch = ALL_BRANCHES;
   return values;
 }

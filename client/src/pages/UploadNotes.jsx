@@ -66,8 +66,8 @@ export function UploadNotes() {
   }
 
   function shareMore() {
-    // Same person, same class. Only the subject changes.
-    setValues({ ...values, subject: '', subjectCode: '' });
+    // Same person, same class. After one module the next one is likely, else a new subject.
+    setValues(values.title ? { ...values, title: '' } : { ...values, subject: '', subjectCode: '' });
     setFile(null);
     setSent(null);
   }
