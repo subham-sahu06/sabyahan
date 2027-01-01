@@ -1,3 +1,6 @@
+/** The university this site started with. Papers that name no other university are its papers. */
+export const HOME_UNIVERSITY = 'NIST University';
+
 /** Branches of B.Tech differ only from semester 3. Before that every branch studies the same subjects. */
 export const BTECH_BRANCHES = {
   CAI: 'CAI - CSE (AI & ML)',

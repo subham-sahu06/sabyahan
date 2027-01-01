@@ -64,8 +64,7 @@ export const marksText = ({ maxMarks, minutes }) =>
 
 const YEARS = ['1st', '2nd', '3rd', '4th', '5th'];
 /** Semester 5 is in the 3rd year. */
-const yearOf = (semester) => Math.ceil(Number(semester) / 2);
-const yearText = (semester) => `${YEARS[yearOf(semester) - 1]} year`;
+const yearText = (semester) => `${YEARS[Math.ceil(Number(semester) / 2) - 1]} year`;
 
 /** "Semester 5 (3rd year)" */
 export const semesterText = (semester) => `Semester ${semester} (${yearText(semester)})`;
@@ -77,9 +76,7 @@ export function streamCards(papers) {
   const cards = new Map();
   for (const { stream } of papers) {
     const slug = slugOf(stream);
-    const card = cards.get(slug) ?? { slug, name: stream, count: 0 };
-    card.count += 1;
-    cards.set(slug, card);
+    if (!cards.has(slug)) cards.set(slug, { slug, name: stream });
   }
   // Most students are in B.Tech, so it comes first. The others follow by name.
   return [...cards.values()].sort((a, b) => isBTech(b.name) - isBTech(a.name) || compare(a.name, b.name));
@@ -100,15 +97,13 @@ export function semesterCards(papers, stream) {
   for (const paper of papersAt(papers, stream)) {
     const slug = semesterSlug(paper);
     const number = slug === FIRST_YEAR ? '1 and 2' : String(paper.semester);
-    const card = cards.get(slug) ?? { slug, number, name: `Semester ${number}`, year: yearOf(paper.semester), yearText: yearText(paper.semester), count: 0 };
-    card.count += 1;
-    cards.set(slug, card);
+    cards.set(slug, { slug, number, name: `Semester ${number}`, yearText: yearText(paper.semester) });
   }
   return [...cards.values()].sort((a, b) => compare(a.number, b.number));
 }
 
 /**
- * One card for each branch that has papers in this semester. A shared paper counts in each of its branches.
+ * One card for each branch that has papers in this semester. A shared paper is in each of its branches.
  * Open Elective comes last. No cards at all means that the papers come right after the semester.
  */
 export function branchCards(papers, branchNames, stream, semester) {
@@ -116,11 +111,7 @@ export function branchCards(papers, branchNames, stream, semester) {
   if (semester === FIRST_YEAR) return [];
   for (const paper of papersAt(papers, stream, semester)) {
     for (const code of paper.branches) {
-      const card = cards.get(code) ?? {
-        slug: slugOf(code), name: shortName(code, branchNames), code: branchNames[code]?.startsWith(`${code} - `) ? code : '', count: 0,
-      };
-      card.count += 1;
-      cards.set(code, card);
+      cards.set(code, { slug: slugOf(code), name: shortName(code, branchNames), code: branchNames[code]?.startsWith(`${code} - `) ? code : '' });
     }
   }
   // Only "all branches" and nothing else: this stream has no branches to choose from.
@@ -142,14 +133,14 @@ export function pathNames(papers, branchNames, stream, semester, branch) {
 const plain = (text) => text.toLowerCase().replaceAll('&', 'and').replace(/[\s-]+/g, ' ').trim();
 
 /**
- * One card for each subject, newest paper first. The college sometimes prints a new code on the same
+ * One card for each subject of a university, newest paper first. The college sometimes prints a new code on the same
  * subject, so the name decides, and the card carries every code it has seen. Where `manyBranches` meet,
  * the code decides too, because Python of ECE is not Python of CSE.
  */
 export function subjectCards(papers, manyBranches = false) {
   const cards = new Map();
   for (const paper of papers) {
-    const key = [paper.stream, paper.subject, manyBranches && !forEveryone(paper) ? paper.subjectCode : ''].map(plain).join('/');
+    const key = [paper.university, paper.stream, paper.subject, manyBranches && !forEveryone(paper) ? paper.subjectCode : ''].map(plain).join('/');
     const card = cards.get(key) ?? { key, subject: paper.subject, papers: [] };
     card.papers.push(paper);
     cards.set(key, card);

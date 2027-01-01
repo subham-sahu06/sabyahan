@@ -4,26 +4,21 @@ import { Layout } from '../components/Layout.jsx';
 import { Threads } from '../components/Logo.jsx';
 import { Opening } from '../components/Opening.jsx';
 import { SearchBox } from '../components/SearchBox.jsx';
-import { useApi, useTitle } from '../lib/hooks.js';
-import { papersText } from '../lib/paper-options.js';
+import { useTitle } from '../lib/hooks.js';
 import { sections } from '../lib/sections.js';
 
 function Row({ to, name, note }) {
   return (
     <Link to={to} className="group flex min-h-14 items-center gap-3 rounded-xl bg-card/60 px-4 transition-colors duration-150 hover:bg-beam hover:text-deep">
       <span className="flex-1 text-lg font-medium">{name}</span>
-      {note && <span className="shrink-0 text-sm tabular-nums text-ink-2 transition-colors duration-150 group-hover:text-deep">{note}</span>}
+      {note && <span className="shrink-0 text-sm text-ink-2 transition-colors duration-150 group-hover:text-deep">{note}</span>}
       <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-ink-2 transition-colors duration-150 group-hover:text-deep" />
     </Link>
   );
 }
 
 /** All six look the same, so no section stands out from the others. */
-function SectionCard({ section, papers }) {
-  const noteOf = ({ part }) => {
-    if (!section.ready) return 'Coming soon';
-    return part && papers && papersText(papers.filter((paper) => paper.part === part).length);
-  };
+function SectionCard({ section }) {
   return (
     <section className="card glass flex flex-col rounded-3xl p-3">
       <div className="px-3 pb-6 pt-3">
@@ -31,7 +26,7 @@ function SectionCard({ section, papers }) {
         <p className="mt-1 text-ink-2">{section.text}</p>
       </div>
       <div className="mt-auto grid gap-2">
-        {section.rows.map((row) => <Row key={row.name} to={row.to} name={row.name} note={noteOf(row)} />)}
+        {section.rows.map((row) => <Row key={row.name} to={row.to} name={row.name} note={!section.ready && 'Coming soon'} />)}
       </div>
     </section>
   );
@@ -54,7 +49,6 @@ function ShareNotes() {
 
 export function Home() {
   useTitle('');
-  const { data } = useApi('/papers');
 
   return (
     <Layout>
@@ -68,7 +62,7 @@ export function Home() {
           <div className="mt-8 max-w-xl"><SearchBox /></div>
         </div>
         <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:mt-20 lg:grid-cols-3 lg:gap-6">
-          {sections.map((section) => <SectionCard key={section.to} section={section} papers={data?.papers} />)}
+          {sections.map((section) => <SectionCard key={section.to} section={section} />)}
         </div>
         <div className="mt-16 lg:mt-28"><ShareNotes /></div>
       </div>

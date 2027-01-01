@@ -39,6 +39,7 @@ function PaperRow({ paper, branchNames, onChange, onDeleted, onLoggedOut }) {
             <span className="font-medium text-ink">{paper.examYear}</span>
             <span>Semester {paper.semester}</span>
             <span>{branchText(paper, branchNames)}</span>
+            <span>{paper.university}</span>
             {marksText(paper) && <span>{marksText(paper)}</span>}
             {paper.attempt && <span>{paper.attempt}</span>}
           </p>
@@ -100,7 +101,7 @@ export function AdminPapers({ username, onLoggedOut }) {
   const inPart = (key) => (data?.papers ?? []).filter((paper) => paper.part === key);
   const found = inPart(part).filter((paper) => {
     const text = [
-      paper.subject, paper.subjectCode, paper.examYear, paper.stream, paper.attempt,
+      paper.subject, paper.subjectCode, paper.examYear, paper.university, paper.stream, paper.attempt,
       `semester ${paper.semester}`, ...paper.branches.map((code) => data.branchNames[code] ?? code),
     ].join(' ').toLowerCase();
     return wanted.every((word) => text.includes(word));

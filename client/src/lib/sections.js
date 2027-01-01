@@ -13,7 +13,7 @@ export const sections = [
     name: 'PYQ',
     text: 'Previous year question papers',
     ready: true,
-    rows: Object.entries(PART_NAMES).map(([part, name]) => ({ to: `/pyq/${part}`, name, part })),
+    rows: Object.entries(PART_NAMES).map(([part, name]) => ({ to: `/pyq/${part}`, name })),
   },
   {
     to: '/notes',
@@ -38,7 +38,7 @@ export const sections = [
   {
     to: '/people',
     name: 'People',
-    text: 'Who sits in which room',
+    text: 'Who sits in which room at NIST',
     ready: true,
     rows: [
       { to: '/people', name: 'Faculty' },

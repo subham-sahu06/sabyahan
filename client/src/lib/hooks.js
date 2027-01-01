@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from './api.js';
+import { api, load } from './api.js';
 import { NAME, TAGLINE } from './sections.js';
 
 export function useTitle(title) {
@@ -8,29 +8,31 @@ export function useTitle(title) {
   }, [title]);
 }
 
-/** Loads a path and reloads when it changes. Old data stays visible while the next answer loads. */
-export function useApi(path) {
-  const [state, setState] = useState({ data: null, error: null, path: null });
+/** Loads an address and reloads when it changes. Old data stays visible while the next answer loads. */
+export function useLoaded(address) {
+  const [state, setState] = useState({ data: null, error: null, address: null });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!path) return undefined;
+    if (!address) return undefined;
     const controller = new AbortController();
-    api(path, { signal: controller.signal })
-      .then((data) => setState({ data, error: null, path }))
+    load(address, { signal: controller.signal })
+      .then((data) => setState({ data, error: null, address }))
       .catch((error) => {
-        if (error.name !== 'AbortError') setState({ data: null, error, path });
+        if (error.name !== 'AbortError') setState({ data: null, error, address });
       });
     return () => controller.abort();
-  }, [path, attempt]);
+  }, [address, attempt]);
 
   const retry = useCallback(() => {
-    setState({ data: null, error: null, path: null });
+    setState({ data: null, error: null, address: null });
     setAttempt((n) => n + 1);
   }, []);
 
-  return { data: state.data, error: state.error, loading: Boolean(path) && state.path !== path, retry };
+  return { data: state.data, error: state.error, loading: Boolean(address) && state.address !== address, retry };
 }
+
+export const useApi = (path) => useLoaded(path && `/api${path}`);
 
 /** Same as useApi for lists that come in pages. `path` must already hold a "?". */
 export function usePagedNotes(path) {

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { sendForm } from '../lib/api.js';
 import { isBTech, isFirstYear, OPEN_ELECTIVE, PART_NAMES, semesterText, timeText } from '../lib/paper-options.js';
+import { HOME_UNIVERSITY, UNIVERSITIES } from '../lib/universities.js';
 import { SelectField, TextField } from './Field.jsx';
 import { checkFile, FilePicker } from './FilePicker.jsx';
 import { Button, FieldError, FormEnd, FormPart, ListHead, Panel } from './ui.jsx';
 
 const semesters = Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: semesterText(i + 1) }));
-const empty = { part: '', stream: '', branches: [], semester: '', subject: '', subjectCode: '', examYear: '', attempt: '', maxMarks: '', minutes: '' };
+const empty = { part: '', university: HOME_UNIVERSITY, stream: '', branches: [], semester: '', subject: '', subjectCode: '', examYear: '', attempt: '', maxMarks: '', minutes: '' };
 const unique = (values) => [...new Set(values)].sort();
 
 function ChoiceBox({ type, checked, onChange, children, ...input }) {
@@ -174,6 +175,7 @@ export function PaperForm({ part, paper, papers, branchNames, btechBranches, onS
           )}
           <FormPart title="About the paper">
             <div className="grid gap-x-6 gap-y-6 sm:grid-cols-6">
+              <TextField name="university" label="University" className="sm:col-span-6" hint="The one that wrote the paper" maxLength={80} suggestions={unique([...UNIVERSITIES.map(({ name }) => name), ...used('university')])} {...field('university')} />
               <TextField name="stream" label="Stream" className="sm:col-span-3" hint="Like B.Tech or B.Sc" maxLength={40} suggestions={used('stream')} {...field('stream')} />
               <SelectField name="semester" label="Semester" className="sm:col-span-3" options={semesters} {...field('semester')} />
               <TextField name="subject" label="Subject name" className="sm:col-span-4" maxLength={100} suggestions={used('subject')} {...field('subject')} />

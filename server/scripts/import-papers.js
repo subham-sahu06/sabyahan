@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { config, requireConfig } from '../src/config.js';
 import { importPapers } from '../src/lib/import-papers.js';
 import { Branch } from '../src/models/branch.js';
-import { Paper } from '../src/models/paper.js';
+import { preparePapers } from '../src/models/paper.js';
 
 requireConfig('mongoUri');
 
@@ -15,8 +15,7 @@ if (!folder) {
 
 await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 8000 });
 try {
-  // syncIndexes also removes an index that an older version of the model made.
-  await Promise.all([Paper.syncIndexes(), Branch.init()]);
+  await Promise.all([preparePapers(), Branch.init()]);
   // npm runs this inside server/. INIT_CWD is the folder the command was typed in.
   const { added, skipped, failed } = await importPapers(path.resolve(process.env.INIT_CWD ?? '.', folder), console.log);
   console.log(`\nAdded ${added}, skipped ${skipped} already there${failed ? `, failed ${failed}` : ''}.`);

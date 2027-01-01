@@ -12,7 +12,7 @@ export function People() {
 
   return (
     <Layout>
-      <PageHead title="People" text="Who sits in which room, and where the halls are">
+      <PageHead title="People" text="Who sits in which room at NIST University, and where the halls are">
         <form role="search" onSubmit={(event) => event.preventDefault()} className="w-full lg:w-96">
           <label htmlFor="find-person" className="sr-only">Find a name or a room</label>
           <input id="find-person" type="search" autoComplete="off" maxLength={60} placeholder="Find a name or a room" value={words} onChange={(event) => setWords(event.target.value)} className="control h-14 rounded-[14px] px-4 text-lg" />

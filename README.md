@@ -20,7 +20,8 @@ You need Node 22 or newer, and Docker for the local database.
 | --- | --- |
 | `npm run seed` | Adds sample notes with made-up names |
 | `npm run seed:clear` | Deletes every sample note and its file, nothing else. PYQ papers stay |
-| `npm run pyq:import -- <folder>` | Adds question papers from a folder that holds a `papers.json`. Papers already there are skipped |
+| `npm run pyq:import -- <folder>` | Adds question papers from a folder that holds a `papers.json`. Papers already there are skipped. Papers of another university need its name there, like `"university": "Utkal University"` |
+| `npm run papers:official` | Reads the open library of PMEC Berhampur again and writes the list of BPUT papers that students search. The PDFs stay in the library. Run it when a new exam year is there |
 | `npm run notes:import -- <folder>` | Puts notes online from a folder that holds a `notes.json`. Notes already there are skipped |
 | `npm test` | Tests the server. Needs the local MongoDB |
 | `npm run build` | Builds the client into `client/dist` |
@@ -46,6 +47,6 @@ The cards are panes of light glass on the dark page, all in one colour. That col
 
 ## Folders
 
-- `client/` is the React site. Its name is in `client/src/lib/sections.js`, the list of rooms and people in `client/src/lib/people.js`.
+- `client/` is the React site. Its name is in `client/src/lib/sections.js`, the list of rooms and people in `client/src/lib/people.js`, the universities with their official papers in `client/src/lib/universities.js`.
 - `server/src/routes` holds the API, `server/src/models` the database models.
 - `server/src/storage` is the only place that saves, reads or deletes PDF files.

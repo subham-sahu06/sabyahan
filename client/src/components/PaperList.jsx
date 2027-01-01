@@ -23,7 +23,7 @@ function PaperRow({ paper, details, showCode }) {
   );
 }
 
-/** `branchNames` is given where papers of many branches meet, like the search. Then every row says whose paper it is. */
+/** `branchNames` is given where papers of many branches and universities meet, like the search. Then every row says whose paper it is. */
 export function PaperList({ papers, branchNames }) {
   return (
     <CardColumns items={subjectCards(papers, Boolean(branchNames))} rowsOf={(card) => card.papers.length}>
@@ -39,6 +39,7 @@ export function PaperList({ papers, branchNames }) {
                 // Elsewhere the page itself says which semester it is.
                 [(branchNames || isFirstYear(paper)) && `Semester ${paper.semester}`, paper.attempt.includes('Back') && paper.attempt].filter(Boolean).join(', '),
                 branchNames ? branchText(paper, branchNames) : !isFirstYear(paper) && sharedText(paper),
+                branchNames && paper.university,
               ]}
             />
           ))}

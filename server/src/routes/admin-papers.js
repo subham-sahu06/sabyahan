@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises';
 import express from 'express';
 import mongoose from 'mongoose';
-import { BTECH_BRANCHES, isBTech } from '../lib/first-year.js';
+import { BTECH_BRANCHES, isBTech, OPEN_ELECTIVE } from '../lib/first-year.js';
 import { HttpError } from '../lib/http-error.js';
 import { deletePaper, savePaper } from '../lib/papers.js';
 import { receivePdf } from '../lib/upload.js';
 import { branchNames } from '../models/branch.js';
-import { adminPaper, branchesByStream, LIST_ORDER, Paper } from '../models/paper.js';
+import { adminPaper, ALL, LIST_ORDER, Paper } from '../models/paper.js';
 
 async function findPaper(id) {
   const paper = mongoose.isValidObjectId(id) && (await Paper.findById(id));
@@ -30,13 +30,13 @@ export function adminPaperRoutes() {
   const router = express.Router();
 
   router.get('/', async (req, res) => {
-    const [papers, names, streams] = await Promise.all([Paper.find().sort(LIST_ORDER), branchNames(), branchesByStream()]);
+    const [papers, names] = await Promise.all([Paper.find().sort(LIST_ORDER), branchNames()]);
     // The fixed ten, and any newer branch a B.Tech paper already uses.
-    const used = [...streams].filter(([stream]) => isBTech(stream)).flatMap(([, codes]) => codes);
+    const used = papers.filter(({ stream }) => isBTech(stream)).flatMap(({ branches }) => branches);
     res.json({
       papers: papers.map(adminPaper),
       branchNames: names,
-      btechBranches: [...new Set([...Object.keys(BTECH_BRANCHES), ...used])],
+      btechBranches: [...new Set([...Object.keys(BTECH_BRANCHES), ...used])].filter((code) => code !== ALL && code !== OPEN_ELECTIVE),
     });
   });
 

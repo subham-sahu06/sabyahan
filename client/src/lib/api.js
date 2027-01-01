@@ -10,10 +10,11 @@ export class ApiError extends Error {
 
 const OFFLINE = `Could not reach ${NAME}. Check your internet and try again`;
 
-export async function api(path, { method = 'GET', body, signal } = {}) {
+/** Loads from the API, or a file that lies next to the site, like the official papers of a university. */
+export async function load(address, { method = 'GET', body, signal } = {}) {
   let response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(address, {
       method,
       signal,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
@@ -27,6 +28,8 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   if (!response.ok || !data) throw new ApiError(data?.message ?? OFFLINE, response.status, data?.fields);
   return data;
 }
+
+export const api = (path, options) => load(`/api${path}`, options);
 
 /** Sends a form with a file. fetch cannot report upload progress, so this uses XMLHttpRequest. */
 export function sendForm(path, form, onProgress, method = 'POST') {

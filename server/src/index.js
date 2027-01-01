@@ -1,14 +1,13 @@
 import mongoose from 'mongoose';
 import { config, requireConfig } from './config.js';
 import { createApp } from './app.js';
-import { Paper } from './models/paper.js';
+import { preparePapers } from './models/paper.js';
 
 requireConfig('mongoUri', 'sessionSecret');
 
 try {
   await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 8000 });
-  // Also removes an index that an older version of the model made.
-  await Paper.syncIndexes();
+  await preparePapers();
 } catch (error) {
   console.error(`Could not get MongoDB ready: ${error.message}`);
   process.exit(1);

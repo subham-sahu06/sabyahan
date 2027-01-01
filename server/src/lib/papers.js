@@ -5,7 +5,7 @@ import { pipeline } from 'node:stream/promises';
 import { Branch } from '../models/branch.js';
 import { ALL, ATTEMPTS, Paper, PARTS } from '../models/paper.js';
 import { storage } from '../storage/index.js';
-import { BTECH_BRANCHES, isFirstYear, OPEN_ELECTIVE } from './first-year.js';
+import { BTECH_BRANCHES, HOME_UNIVERSITY, isFirstYear, OPEN_ELECTIVE } from './first-year.js';
 import { HttpError } from './http-error.js';
 import { cleanText, FIRST_YEAR } from './note-fields.js';
 import { isPdf } from './pdf.js';
@@ -16,6 +16,7 @@ import { MAX_BYTES } from './upload.js';
 export class DuplicatePaper extends HttpError {}
 
 const textFields = {
+  university: { label: 'university', max: 80 },
   stream: { label: 'stream', max: 40 },
   subject: { label: 'subject name', max: 100 },
   subjectCode: { label: 'subject code', max: 20 },
@@ -36,7 +37,8 @@ function examYearError(value) {
 }
 
 /** Checks the details of a paper. `branchNames` holds names for codes the site does not know yet. */
-async function parsePaperFields(body, branchNames) {
+async function parsePaperFields(given, branchNames) {
+  const body = { ...given, university: given.university ?? HOME_UNIVERSITY };
   const values = {};
   const errors = {};
 
@@ -86,7 +88,7 @@ async function parsePaperFields(body, branchNames) {
   }
 
   if (Object.keys(errors).length) throw new HttpError(400, 'Some details need fixing', errors);
-  return { values: await matchSpelling(Paper, {}, values, ['stream', 'subject', 'subjectCode']), newBranches };
+  return { values: await matchSpelling(Paper, {}, values, ['university', 'stream', 'subject', 'subjectCode']), newBranches };
 }
 
 const ALONE = { [ALL]: 'all branches', [OPEN_ELECTIVE]: 'Open Elective' };
@@ -98,6 +100,7 @@ const describe = (paper) =>
     `semester ${paper.semester}`,
     `${paper.stream} ${ALONE[paper.branches[0]] ?? paper.branches.join(', ')}`,
     paper.attempt,
+    paper.university !== HOME_UNIVERSITY && paper.university,
   ].filter(Boolean).join(', ');
 
 async function refuseDuplicate(values, sha256, ownId) {
@@ -109,10 +112,10 @@ async function refuseDuplicate(values, sha256, ownId) {
       throw new DuplicatePaper(409, message, { file: message });
     }
   }
-  const { part, stream, branches, semester, subject, subjectCode, examYear, attempt } = values;
+  const { university, part, stream, branches, semester, subject, subjectCode, examYear, attempt } = values;
   // ECE and CSE can have different papers for one subject code. It is the same exam only if they share a branch.
   const sharedBranch = branches.includes(ALL) ? {} : { branches: { $in: [...branches, ALL] } };
-  const sameExam = await Paper.findOne({ ...others, part, stream, semester, subject, subjectCode, examYear, attempt, ...sharedBranch });
+  const sameExam = await Paper.findOne({ ...others, university, part, stream, semester, subject, subjectCode, examYear, attempt, ...sharedBranch });
   if (sameExam) throw new DuplicatePaper(409, `This paper is already there: ${describe(sameExam)}`);
 }
 

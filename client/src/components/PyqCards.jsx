@@ -1,28 +1,31 @@
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
-import { papersText } from '../lib/paper-options.js';
 import { Code } from './SubjectGrid.jsx';
 
 const shortNumber = (card) => card.number.replace(' and ', ' & ');
 
-/** The number of the semester, small, next to the name of its page. */
-export function SemesterSign({ card }) {
+/** A small tile next to the name of a page, like the number of its semester. */
+function Sign({ className = '', children }) {
   return (
-    <span aria-hidden="true" className="wide daylight flex h-16 min-w-16 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-lit-2 px-3 text-3xl font-semibold text-glow lg:h-20 lg:min-w-20">
-      {shortNumber(card)}
+    <span aria-hidden="true" className={`wide daylight h-16 min-w-16 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-lit-2 px-3 font-semibold text-glow lg:h-20 lg:min-w-20 ${className}`}>
+      {children}
     </span>
   );
 }
 
+export const SemesterSign = ({ card }) => <Sign className="flex text-3xl">{shortNumber(card)}</Sign>;
+
+/** On a phone the long name of a university needs the whole line, so its short name is left out. */
+export const UniversitySign = ({ short }) => <Sign className="hidden text-2xl sm:flex lg:px-5">{short}</Sign>;
+
 function SemesterTile({ card, to }) {
   return (
-    <Link to={to} className="group flex min-h-36 min-w-0 flex-col rounded-xl bg-card/60 p-4 transition-colors duration-150 hover:bg-beam hover:text-deep">
+    <Link to={to} className="group flex min-h-32 min-w-0 flex-col rounded-xl bg-card/60 p-4 transition-colors duration-150 hover:bg-beam hover:text-deep">
       <span className="text-sm">Semester</span>
       <span className="wide whitespace-nowrap text-[44px] font-semibold leading-[52px] tabular-nums text-glow transition-colors duration-150 group-hover:text-deep">
         {shortNumber(card)}
       </span>
       <span className="mt-auto pt-2 text-sm">{card.yearText}</span>
-      <span className="text-sm tabular-nums">{papersText(card.count)}</span>
     </Link>
   );
 }
@@ -59,22 +62,20 @@ function SemesterTiles({ cards, linkTo }) {
 }
 
 /**
- * One card for each stream with its semesters inside. streams: [{ slug, name, count, semesters }]
- * Three short cards stand side by side. Any other odd number has B.Tech, the tallest, next to two others, so no place stays empty.
+ * One card for each stream with its semesters inside. streams: [{ slug, name, semesters }]
+ * Three short cards stand side by side. Any other odd number has B.Tech, the tallest, next to two others.
+ * An even number stands in pairs of one height, and one alone takes the whole width, so no place stays empty.
  */
 export function StreamCards({ streams, linkTo }) {
   const odd = streams.length > 1 && streams.length % 2 === 1;
   const sideBySide = streams.length === 3 && streams.every(({ semesters }) => placesOf(semesters) <= 3);
-  const grid = [odd ? '' : 'items-start', sideBySide ? 'lg:grid-cols-3' : ''].join(' ');
+  const grid = [streams.length > 1 ? 'md:grid-cols-2' : '', sideBySide ? 'lg:grid-cols-3' : ''].join(' ');
   const first = [odd ? 'md:first:row-span-2' : '', sideBySide ? 'lg:first:row-span-1' : ''].join(' ');
   return (
-    <div className={`grid gap-4 md:grid-cols-2 lg:gap-6 ${grid}`}>
-      {streams.map(({ slug, name, count, semesters }) => (
+    <div className={`grid gap-4 lg:gap-6 ${grid}`}>
+      {streams.map(({ slug, name, semesters }) => (
         <section key={slug} className={`flex flex-col card rounded-3xl p-3 ${first}`}>
-          <div className="flex items-baseline justify-between gap-4 px-3 pb-4 pt-3">
-            <h2 className="wide text-2xl font-semibold">{name}</h2>
-            <p className="tabular-nums text-ink-2">{papersText(count)}</p>
-          </div>
+          <h2 className="wide px-3 pb-4 pt-3 text-2xl font-semibold">{name}</h2>
           <SemesterTiles cards={semesters} linkTo={(card) => linkTo(slug, card)} />
         </section>
       ))}
@@ -83,27 +84,28 @@ export function StreamCards({ streams, linkTo }) {
 }
 
 /**
- * The branches of a semester, three in a row on a laptop and two on a tablet.
- * The cards of the last row share its width, so no place stays empty.
+ * Cards to choose one thing from, like a branch or a university: three in a row on a laptop and two on a tablet.
+ * Where three do not fit evenly, the last rows have two wider cards, so no place stays empty. cards: [{ slug, code, name, lines?, note? }]
  */
-export function BranchCards({ cards, linkTo }) {
-  const left = cards.length % 3;
+export function ChoiceCards({ cards, linkTo }) {
+  const count = cards.length;
+  const wider = count === 1 ? 0 : [0, 4, 2][count % 3];
   const widthOf = (i) => {
-    const onTablet = cards.length % 2 && i === cards.length - 1 ? 'sm:col-span-2' : '';
-    const inLastRow = left > 0 && i >= cards.length - left;
-    return `${onTablet} ${!inLastRow ? 'lg:col-span-2' : left === 2 ? 'lg:col-span-3' : 'lg:col-span-6'}`;
+    const onTablet = count % 2 && i === count - 1 ? 'sm:col-span-2' : '';
+    return `${onTablet} ${count === 1 ? 'lg:col-span-6' : i >= count - wider ? 'lg:col-span-3' : 'lg:col-span-2'}`;
   };
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-6">
       {cards.map((card, i) => (
         <li key={card.slug} className={`grid ${widthOf(i)}`}>
           <Link to={linkTo(card)} className="flex min-w-0 flex-col card rounded-2xl p-5 transition-colors duration-150 hover:border-glow lg:p-6">
-            {card.code && <span className="mb-3 flex"><Code>{card.code}</Code></span>}
-            <span className="break-words text-xl font-semibold">{card.name}</span>
-            <span className="mt-auto flex items-center justify-between pt-1 tabular-nums text-ink-2">
-              {papersText(card.count)}
-              <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
+            <span className="mb-3 flex items-center justify-between gap-4">
+              {card.code ? <Code>{card.code}</Code> : <span />}
+              <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-ink-2" />
             </span>
+            <span className="break-words text-xl font-semibold">{card.name}</span>
+            {card.lines?.map((line) => <span key={line} className="mt-1">{line}</span>)}
+            {card.note && <span className="mt-auto pt-1 text-ink-2">{card.note}</span>}
           </Link>
         </li>
       ))}
