@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 import { papersText } from '../lib/paper-options.js';
-import { CardGrid, Code } from './SubjectGrid.jsx';
+import { Code } from './SubjectGrid.jsx';
 
 // The boxes get a little lighter from the 1st year to the last.
 const yearTint = (year) => ['bg-lit-1', 'bg-lit-2', 'bg-lit-3', 'bg-lit-4'][Math.min(year, 4) - 1];
@@ -84,11 +84,21 @@ export function StreamCards({ streams, linkTo }) {
   );
 }
 
+/**
+ * The branches of a semester, three in a row on a laptop and two on a tablet.
+ * The cards of the last row share its width, so no place stays empty.
+ */
 export function BranchCards({ cards, linkTo }) {
+  const left = cards.length % 3;
+  const widthOf = (i) => {
+    const onTablet = cards.length % 2 && i === cards.length - 1 ? 'sm:col-span-2' : '';
+    const inLastRow = left > 0 && i >= cards.length - left;
+    return `${onTablet} ${!inLastRow ? 'lg:col-span-2' : left === 2 ? 'lg:col-span-3' : 'lg:col-span-6'}`;
+  };
   return (
-    <CardGrid as="ul">
-      {cards.map((card) => (
-        <li key={card.slug} className="grid">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-6">
+      {cards.map((card, i) => (
+        <li key={card.slug} className={`grid ${widthOf(i)}`}>
           <Link to={linkTo(card)} className="flex min-w-0 flex-col card rounded-2xl p-5 transition-colors duration-150 hover:border-glow lg:p-6">
             {card.code && <span className="mb-3 flex"><Code>{card.code}</Code></span>}
             <span className="break-words text-xl font-semibold">{card.name}</span>
@@ -99,6 +109,6 @@ export function BranchCards({ cards, linkTo }) {
           </Link>
         </li>
       ))}
-    </CardGrid>
+    </ul>
   );
 }
