@@ -22,7 +22,7 @@ function TopBar() {
   const search = !forAdmin && !['/', '/search'].includes(pathname);
   const upload = !forAdmin && pathname !== '/notes/upload';
   return (
-    <header data-quiet="8" className="relative z-20 border-b border-line/70 bg-night/50 backdrop-blur-md lg:sticky lg:top-0">
+    <header data-quiet="8" className="relative z-20 border-b border-line/70 bg-night/55 backdrop-blur-lg backdrop-brightness-[0.3] backdrop-saturate-150 lg:sticky lg:top-0">
       <div className="wrap flex h-16 items-center lg:h-18">
         <Logo />
         <nav aria-label="Pages" className="ml-5 hidden h-full lg:flex xl:ml-10">

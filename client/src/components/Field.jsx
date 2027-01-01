@@ -25,7 +25,7 @@ export function Select({ className = '', look = '', children, ...props }) {
       <select className={`control pr-9 ${look}`} {...props}>
         {children}
       </select>
-      <ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" className="pointer-events-none absolute right-3 top-[13px] text-ink-2" />
+      <ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" className="pointer-events-none absolute right-3 top-[13px] daylight text-ink-2" />
     </div>
   );
 }

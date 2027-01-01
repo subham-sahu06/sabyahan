@@ -1,6 +1,36 @@
-/** Cards of one size, three in a row on a laptop. */
-export function CardGrid({ as: List = 'div', children }) {
-  return <List className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{children}</List>;
+import { useSyncExternalStore } from 'react';
+
+// The same widths at which the other grids of the site get two and three columns
+const wider = ['(min-width: 640px)', '(min-width: 1024px)'].map((width) => window.matchMedia(width));
+const countColumns = () => 1 + wider.filter(({ matches }) => matches).length;
+
+function onResize(listener) {
+  wider.forEach((width) => width.addEventListener('change', listener));
+  return () => wider.forEach((width) => width.removeEventListener('change', listener));
+}
+
+/** The top of a card is a little higher than one row of it. */
+const TOP = 1.3;
+
+/**
+ * Cards of different length without empty places: each card goes into the column that is the shortest so far,
+ * and the last one of a column fills it, so all columns end at the same height. `rowsOf` says how many rows a card has.
+ */
+export function CardColumns({ items, rowsOf, children }) {
+  const count = useSyncExternalStore(onResize, countColumns);
+  const columns = Array.from({ length: count }, () => ({ length: 0, items: [] }));
+  for (const item of items) {
+    const shortest = columns.reduce((best, column) => (column.length < best.length ? column : best));
+    shortest.items.push(item);
+    shortest.length += TOP + rowsOf(item);
+  }
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      {columns.map((column, i) => (
+        <div key={i} className="flex min-w-0 flex-col gap-4 *:last:grow lg:gap-6">{column.items.map(children)}</div>
+      ))}
+    </div>
+  );
 }
 
 /** A subject or branch code, always in the same place and in the same look, so the eye finds it first. */
@@ -10,11 +40,11 @@ export function Code({ children }) {
 
 /**
  * One subject with everything under it. A subject whose code changed carries both codes.
- * Cards in one row share their lines, so the papers start at the same height even when a name is long.
+ * In a grid, cards of one row share their lines, so the list starts at the same height even when a name is long.
  */
 export function SubjectCard({ codes, name, lines = [], className = '', children }) {
   return (
-    <section className={`row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 card rounded-2xl p-5 lg:p-6 ${className}`}>
+    <section className={`row-span-2 grid min-w-0 grid-rows-subgrid content-start gap-y-0 card rounded-2xl p-5 lg:p-6 ${className}`}>
       <div className="pb-4">
         <p className="flex flex-wrap gap-2">
           <span className="sr-only">Subject code </span>

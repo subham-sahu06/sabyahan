@@ -14,7 +14,7 @@ export function Threads({ className = '', ...props }) {
 
 export function Mark({ className = 'size-9' }) {
   return (
-    <span data-mark className={`flex shrink-0 items-center justify-center rounded-[28%] bg-beam text-deep ${className}`}>
+    <span data-mark className={`flex shrink-0 items-center justify-center rounded-[28%] gloss bg-beam text-deep ${className}`}>
       <Threads className="size-full" />
     </span>
   );

@@ -7,7 +7,7 @@ import { outside } from './ui.jsx';
 export function DateTile({ item, className = '' }) {
   const { label, date, note } = dateOf(item);
   return (
-    <div className={`shrink-0 whitespace-nowrap rounded-xl bg-lit-2 px-4 py-3 ${className}`}>
+    <div className={`daylight shrink-0 whitespace-nowrap rounded-xl bg-lit-2 px-4 py-3 ${className}`}>
       <div>
         <p className="text-sm">{label}</p>
         <p className="wide text-2xl font-semibold tabular-nums text-glow">{date}</p>
@@ -60,14 +60,14 @@ function VideoLink({ video: { id, title, channel, length } }) {
     <a
       href={`https://www.youtube.com/watch?v=${id}`}
       {...outside}
-      className="group flex min-w-0 gap-4 card rounded-2xl p-4 transition-colors duration-150 hover:border-glow"
+      className="group flex min-w-0 gap-4 rounded-2xl bg-card/60 p-4 transition-colors duration-150 hover:bg-beam hover:text-deep"
     >
-      <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lit-2 text-glow transition-colors duration-150 group-hover:bg-beam group-hover:text-deep">
+      <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lit-3 text-glow">
         <Play size={18} fill="currentColor" strokeWidth={0} className="ml-0.5" />
       </span>
       <span className="min-w-0">
         <span className="block text-pretty break-words font-medium">{title}</span>
-        <span className="mt-0.5 block text-sm text-ink-2">{channel}, {length}</span>
+        <span className="mt-0.5 block text-sm text-ink-2 transition-colors duration-150 group-hover:text-deep">{channel}, {length}</span>
       </span>
     </a>
   );

@@ -1,7 +1,10 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/anek-latin/wdth.css';
 
-/* A dark page that is lit by one light. `beam` is that light on buttons, `glow` is it on words, `lit` are boxes it falls on. */
+/*
+ * A dark page that is lit by one light, and on it cards of light glass.
+ * `beam` is that light on buttons, `glow` is it on words, `lit` are boxes it falls on.
+ */
 @theme {
   --color-*: initial;
   --color-night: #05070f;
@@ -19,8 +22,8 @@
   --color-lit-1: #111a35;
   --color-lit-2: #172345;
   --color-lit-3: #1e2e5a;
-  --color-lit-4: #273b71;
   --color-red: #ffa49b;
+  --color-focus: #8aa4ff;
 
   --text-sm: 15px;
   --text-sm--line-height: 22px;
@@ -41,10 +44,28 @@
 
 @layer base {
   html {
+    /* The glass of the cards: its colour at the top and at the foot, how much it shines, and the white and the blue boxes in it. */
+    --pane-1: 226 235 255;
+    --pane-2: 207 220 255;
+    --shine: 0.9;
+    --paper: #ffffff;
+    --tile: #c3d2ff;
+    --gloss: 0.6;
     color-scheme: dark;
     background: var(--color-night);
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
+  }
+  /* At night nothing on the page is as bright. */
+  html[data-light='low'] {
+    --color-beam: #a3b8ec;
+    --color-beam-2: #bccdf6;
+    --pane-1: 184 197 233;
+    --pane-2: 165 181 225;
+    --shine: 0.36;
+    --paper: #d6dff6;
+    --tile: #98ade6;
+    --gloss: 0.3;
   }
   body {
     font-size: 16px;
@@ -63,11 +84,8 @@
     color: var(--color-deep);
   }
   :focus-visible {
-    outline: 2px solid var(--color-beam);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-  }
-  .bg-beam :focus-visible {
-    outline-color: var(--color-deep);
   }
   h1,
   h2,
@@ -94,48 +112,97 @@
   }
 }
 
-/* A box on the dark page. Its edge lights up where the pointer comes near. Light.jsx keeps --x and --y up to date. */
+/* Inside a card the colours turn round: dark words on light glass. */
+@utility daylight {
+  --color-card: var(--paper);
+  --color-line: rgb(34 54 160 / 0.2);
+  --color-line-2: rgb(34 54 160 / 0.42);
+  --color-edge: #6276ad;
+  --color-ink: #0a1130;
+  --color-ink-2: #303c62;
+  --color-ink-3: #3f4b73;
+  --color-beam: #16235c;
+  --color-beam-2: #253a8f;
+  --color-deep: #f5f8ff;
+  --color-glow: #1f3299;
+  --color-lit-1: rgb(255 255 255 / 0.5);
+  --color-lit-2: var(--tile);
+  --color-lit-3: var(--tile);
+  --color-red: #981812;
+  --color-focus: #2a45d8;
+  --gloss: 0.18;
+  color-scheme: light;
+  color: var(--color-ink);
+  html[data-light='low'] & {
+    --color-ink-2: #27314f;
+    --color-ink-3: #2f3a5d;
+    --color-glow: #192a86;
+    --color-red: #7d0f0a;
+  }
+}
+
+/* A card is a pane of glazed glass, and all cards have the same colour. Its shine and its edge follow the pointer, Light.jsx keeps --x and --y up to date. */
 @utility card {
+  @apply daylight;
+  --near: radial-gradient(22rem circle at var(--x, -40rem) var(--y, -40rem), rgb(255 255 255 / calc(var(--shine) * 0.8)), transparent 70%);
+  --glaze: linear-gradient(112deg, rgb(255 255 255 / var(--shine)), rgb(255 255 255 / calc(var(--shine) * 0.36)) 10.5rem, transparent calc(10.5rem + 1px));
   position: relative;
-  background: var(--color-card);
-  border: 1px solid var(--color-line);
+  border: 1px solid rgb(255 255 255 / var(--shine));
+  background: var(--near), var(--glaze), linear-gradient(170deg, rgb(var(--pane-1)), rgb(var(--pane-2)));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / calc(var(--shine) * 0.5)),
+    inset 0 -2.5rem 2.5rem -2.5rem rgb(92 122 255 / 0.36),
+    0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.7);
   &::before {
     content: '';
     position: absolute;
     inset: -1px;
     border-radius: inherit;
-    padding: 1px;
+    padding: 2px;
     pointer-events: none;
-    background: radial-gradient(14rem circle at var(--x, -20rem) var(--y, -20rem), var(--color-beam), transparent);
+    background: radial-gradient(14rem circle at var(--x, -20rem) var(--y, -20rem), #4d6fff, transparent);
     mask:
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
   }
-}
-
-/* A card that lets the light shine through */
-@utility glass {
-  background: rgb(8 13 30 / 0.86);
-  border-color: rgb(169 196 255 / 0.16);
-  @media (hover: hover) {
-    background: linear-gradient(180deg, rgb(16 25 54 / 0.6), rgb(8 13 30 / 0.72));
-    backdrop-filter: blur(14px) saturate(1.3);
+  /* The ring around a card that is a link lies on the dark page. */
+  &:focus-visible {
+    outline-color: #8aa4ff;
   }
 }
 
-/* Every box a person types into or chooses from */
+/* On Home the light of the page shines through the glass. It is turned round as well: the dark becomes white, the light stays blue. */
+@utility glass {
+  @media (hover: hover) {
+    @supports (backdrop-filter: invert(1)) {
+      background: var(--near), var(--glaze), linear-gradient(170deg, rgb(var(--pane-1) / 0.84), rgb(var(--pane-2) / 0.8));
+      backdrop-filter: blur(26px) invert(1) hue-rotate(180deg) saturate(1.3);
+    }
+  }
+}
+
+/* The same glaze on a button */
+@utility gloss {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / var(--gloss)), transparent 60%);
+}
+
+/* Every box a person types into or chooses from. On the dark page it is made of the same glass as the cards, inside a card it is white. */
 @utility control {
+  @apply daylight;
   appearance: none;
   width: 100%;
   min-width: 0;
   height: 44px;
   padding-inline: 12px;
-  background: var(--color-card);
-  color: var(--color-ink);
-  border: 1px solid var(--color-edge);
+  background: linear-gradient(170deg, rgb(255 255 255 / calc(var(--shine) * 0.8)), transparent 70%), linear-gradient(rgb(var(--pane-1)), rgb(var(--pane-2)));
+  border: 1px solid rgb(255 255 255 / var(--shine));
   border-radius: 10px;
   text-overflow: ellipsis;
   transition: border-color 150ms var(--ease-out);
+  .card & {
+    background: var(--paper);
+    border-color: var(--color-edge);
+  }
   &::placeholder {
     color: var(--color-ink-3);
     opacity: 1;
@@ -144,8 +211,8 @@
     border-color: var(--color-ink);
   }
   &:focus-visible {
-    border-color: var(--color-beam);
-    outline: 2px solid var(--color-beam);
+    border-color: var(--color-focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: -1px;
   }
   &[aria-invalid='true'] {
@@ -166,7 +233,7 @@
   animation: settle 240ms var(--ease-out);
 }
 
-/* The bright panel at the end of Home opens out of the sign of the site while it comes into view. */
+/* The wide pane at the end of Home opens out of the sign of the site while it comes into view. */
 @keyframes open-up {
   from {
     clip-path: inset(calc(50% - 56px) calc(50% - 56px) calc(50% - 56px) calc(50% - 56px) round 32px);

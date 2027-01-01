@@ -36,7 +36,7 @@ function Steps() {
   return (
     <>
       <Stages stages={STAGES} />
-      <section className="mt-16 lg:mt-20">
+      <section className="mt-12 card rounded-3xl p-5 sm:p-8 lg:mt-16">
         <ListHead title="What goes in the paper" note="Most papers have these eight parts, in this order" />
         <Meanings items={PARTS} className="gap-x-6 sm:grid-cols-2 lg:grid-cols-4" />
       </section>
@@ -86,10 +86,10 @@ function Journals() {
         <ListHead title="Check it before you send your paper" note="Search with the ISSN, the number of the journal. A name can be copied" />
         <SiteCards sites={CHECKS} />
       </section>
-      <section className="rounded-3xl bg-card p-5 sm:p-8">
+      <section className="card rounded-3xl p-5 sm:p-8">
         <ListHead title="Signs of a fake journal" note="One sign can be chance. If you see two or three, ask your teacher before you pay anything" />
         <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-          {WARNINGS.map((warning) => <li key={warning} className="text-pretty border-t border-line-2 py-4">{warning}</li>)}
+          {WARNINGS.map((warning) => <li key={warning} className="text-pretty border-t border-line py-4">{warning}</li>)}
         </ul>
       </section>
     </div>
@@ -99,9 +99,9 @@ function Journals() {
 /** Three lists of seven words. On a laptop they stand side by side and share their lines. */
 function Words() {
   return (
-    <div className="grid gap-12 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-0">
+    <div className="grid gap-4 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-0">
       {WORDS.map(({ name, words }) => (
-        <section key={name} className="lg:row-span-8 lg:grid lg:grid-rows-subgrid">
+        <section key={name} className="card rounded-3xl p-5 lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:p-6">
           <ListHead title={name} />
           <Meanings items={words} className="lg:row-span-7 lg:grid-rows-subgrid" />
         </section>

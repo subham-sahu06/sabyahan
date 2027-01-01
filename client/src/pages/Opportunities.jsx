@@ -52,7 +52,7 @@ function Facts({ facts }) {
 
 function Rows({ title, children }) {
   return (
-    <section>
+    <section className="card rounded-2xl p-5 lg:p-6">
       <h2 className="mb-4 text-xl font-semibold">{title}</h2>
       <ul>{children}</ul>
     </section>
@@ -76,7 +76,7 @@ function Opportunity({ item }) {
       <PageBody>
         <Facts facts={facts} />
         <div className="mt-12 lg:mt-16"><Stages stages={stages} /></div>
-        <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-3 lg:gap-6">
+        <div className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-3 lg:gap-6">
           <Rows title="How they choose">{choose.map((line) => <li key={line} className={`text-pretty ${row}`}>{line}</li>)}</Rows>
           <Rows title="Keep ready">{keep.map((line) => <li key={line} className={`text-pretty ${row}`}>{line}</li>)}</Rows>
           <Rows title="Every year">
@@ -89,7 +89,7 @@ function Opportunity({ item }) {
           </Rows>
         </div>
         {Object.values(videos).some((list) => list.length > 0) && (
-          <section className="mt-12 rounded-3xl bg-card p-5 sm:p-8 lg:mt-16">
+          <section className="mt-12 card rounded-3xl p-5 sm:p-8 lg:mt-16">
             <h2 className="wide mb-6 text-2xl font-semibold">Free videos</h2>
             <VideoColumns videos={videos} />
           </section>

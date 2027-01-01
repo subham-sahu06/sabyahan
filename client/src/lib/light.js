@@ -23,8 +23,13 @@ function saved() {
 
 let level = saved();
 
+/** The colours of the cards follow the light, see index.css. */
+const show = () => { document.documentElement.dataset.light = level; };
+show();
+
 function choose(next) {
   level = next;
+  show();
   try {
     localStorage.setItem(KEY, next);
   } catch {

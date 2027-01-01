@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 const base =
   'inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100';
 const looks = {
-  solid: 'px-4 bg-beam text-deep hover:bg-beam-2',
+  solid: 'px-4 gloss bg-beam text-deep hover:bg-beam-2',
   soft: 'px-4 bg-lit-2 text-glow hover:bg-beam hover:text-deep',
   line: 'px-4 border border-line-2 bg-card text-ink hover:border-ink',
   danger: 'px-4 border border-line-2 bg-card text-red hover:border-red',
@@ -33,7 +33,7 @@ export function Switch({ label, items, className = '' }) {
             key={key}
             {...kind}
             className={`flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 transition-colors duration-150 sm:px-5 ${
-              open ? 'bg-beam font-medium text-deep' : 'text-ink-2 hover:bg-lit-1 hover:text-ink'
+              open ? 'gloss bg-beam font-medium text-deep' : 'text-ink-2 hover:bg-lit-1 hover:text-ink'
             }`}
           >
             {name}
@@ -63,7 +63,7 @@ export function ListHead({ title, note, children }) {
 
 export function Message({ title, text, children }) {
   return (
-    <div className="settle rounded-2xl bg-card px-5 py-8 sm:px-8 sm:py-12">
+    <div className="settle card rounded-2xl px-5 py-8 sm:px-8 sm:py-12">
       <h2 className="text-xl font-semibold">{title}</h2>
       {text && <p className="mt-1 max-w-lg text-ink-2">{text}</p>}
       {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
@@ -87,7 +87,7 @@ export function Loading({ cards = 6, className = 'sm:grid-cols-2 lg:grid-cols-3'
     <div role="status">
       <span className="sr-only">Loading</span>
       <div aria-hidden="true" className={`grid gap-4 lg:gap-6 ${className}`}>
-        {Array.from({ length: cards }, (_, i) => <div key={i} className="h-52 rounded-2xl bg-card" />)}
+        {Array.from({ length: cards }, (_, i) => <div key={i} className="h-52 rounded-2xl bg-beam/12" />)}
       </div>
     </div>
   );

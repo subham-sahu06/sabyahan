@@ -1,5 +1,5 @@
 import { branchText, isFirstYear, marksText, PART_NAMES, sharedText, subjectCards } from '../lib/paper-options.js';
-import { CardGrid, SubjectCard } from './SubjectGrid.jsx';
+import { CardColumns, SubjectCard } from './SubjectGrid.jsx';
 import { Button } from './ui.jsx';
 
 function PaperRow({ paper, details, showCode }) {
@@ -26,8 +26,8 @@ function PaperRow({ paper, details, showCode }) {
 /** `branchNames` is given where papers of many branches meet, like the search. Then every row says whose paper it is. */
 export function PaperList({ papers, branchNames }) {
   return (
-    <CardGrid>
-      {subjectCards(papers, Boolean(branchNames)).map((card) => (
+    <CardColumns items={subjectCards(papers, Boolean(branchNames))} rowsOf={(card) => card.papers.length}>
+      {(card) => (
         <SubjectCard key={card.key} codes={card.codes} name={card.subject}>
           {card.papers.map((paper) => (
             <PaperRow
@@ -43,7 +43,7 @@ export function PaperList({ papers, branchNames }) {
             />
           ))}
         </SubjectCard>
-      ))}
-    </CardGrid>
+      )}
+    </CardColumns>
   );
 }

@@ -42,6 +42,8 @@ Every page lies on moving light. Students choose how much of it they want, at th
 
 It stands still for people who switched off movement on their device, and it gets simpler by itself on a slow computer. The drawing is in `client/src/lib/light-field.js`.
 
+The cards are panes of light glass on the dark page, all in one colour. That colour, its shine and a calmer version for Low are set in one place, at the top of `client/src/index.css`.
+
 ## Folders
 
 - `client/` is the React site. Its name is in `client/src/lib/sections.js`, the list of rooms and people in `client/src/lib/people.js`.

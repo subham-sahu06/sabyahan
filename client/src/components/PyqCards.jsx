@@ -3,14 +3,12 @@ import { ChevronRight } from 'lucide-react';
 import { papersText } from '../lib/paper-options.js';
 import { Code } from './SubjectGrid.jsx';
 
-// The boxes get a little lighter from the 1st year to the last.
-const yearTint = (year) => ['bg-lit-1', 'bg-lit-2', 'bg-lit-3', 'bg-lit-4'][Math.min(year, 4) - 1];
 const shortNumber = (card) => card.number.replace(' and ', ' & ');
 
 /** The number of the semester, small, next to the name of its page. */
 export function SemesterSign({ card }) {
   return (
-    <span aria-hidden="true" className={`wide flex h-16 min-w-16 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 text-3xl font-semibold text-glow lg:h-20 lg:min-w-20 ${yearTint(Math.max(card.year, 2))}`}>
+    <span aria-hidden="true" className="wide daylight flex h-16 min-w-16 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-lit-2 px-3 text-3xl font-semibold text-glow lg:h-20 lg:min-w-20">
       {shortNumber(card)}
     </span>
   );
@@ -18,7 +16,7 @@ export function SemesterSign({ card }) {
 
 function SemesterTile({ card, to }) {
   return (
-    <Link to={to} className={`group flex min-h-36 min-w-0 flex-col rounded-xl p-4 transition-colors duration-150 hover:bg-beam hover:text-deep ${yearTint(card.year)}`}>
+    <Link to={to} className="group flex min-h-36 min-w-0 flex-col rounded-xl bg-card/60 p-4 transition-colors duration-150 hover:bg-beam hover:text-deep">
       <span className="text-sm">Semester</span>
       <span className="wide whitespace-nowrap text-[44px] font-semibold leading-[52px] tabular-nums text-glow transition-colors duration-150 group-hover:text-deep">
         {shortNumber(card)}

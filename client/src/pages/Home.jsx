@@ -10,7 +10,7 @@ import { sections } from '../lib/sections.js';
 
 function Row({ to, name, note }) {
   return (
-    <Link to={to} className="group flex min-h-14 items-center gap-3 rounded-xl bg-[rgb(110_150_255/0.11)] px-4 transition-colors duration-150 hover:bg-beam hover:text-deep">
+    <Link to={to} className="group flex min-h-14 items-center gap-3 rounded-xl bg-card/60 px-4 transition-colors duration-150 hover:bg-beam hover:text-deep">
       <span className="flex-1 text-lg font-medium">{name}</span>
       {note && <span className="shrink-0 text-sm tabular-nums text-ink-2 transition-colors duration-150 group-hover:text-deep">{note}</span>}
       <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-ink-2 transition-colors duration-150 group-hover:text-deep" />
@@ -37,17 +37,17 @@ function SectionCard({ section, papers }) {
   );
 }
 
-/** The light of the page ends here, in one bright panel. It opens out of the sign of the site while the page is scrolled. */
+/** The light of the page ends here, in one wide pane of the same glass. It opens out of the sign of the site while the page is scrolled. */
 function ShareNotes() {
   return (
-    <section className="open-up relative grid overflow-hidden bg-beam text-deep lg:grid-cols-[1fr_auto] lg:items-end">
+    <section className="open-up card grid overflow-hidden rounded-[28px] lg:grid-cols-[1fr_auto] lg:items-end">
       <Threads className="open-up-sign pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-1/2" />
       <div className="open-up-words p-7 sm:p-10 lg:p-14">
         <h2 className="wide text-[34px] font-semibold leading-[40px] tracking-[-0.015em] lg:text-[56px] lg:leading-[62px]">Share your notes</h2>
         <p className="mt-3 max-w-xl text-lg">The admin checks every PDF first. After that it goes live in Notes with your name on it.</p>
-        <Link to="/notes/upload" className="mt-7 inline-flex h-13 items-center rounded-full bg-deep px-7 text-lg font-medium text-ink transition-transform duration-150 active:scale-[0.98]">Upload notes</Link>
+        <Link to="/notes/upload" className="mt-7 inline-flex h-13 items-center rounded-full gloss bg-beam px-7 text-lg font-medium text-deep transition-[background-color,scale] duration-150 hover:bg-beam-2 active:scale-[0.98]">Upload notes</Link>
       </div>
-      <Threads strokeWidth="2" className="open-up-words -mb-6 -mr-4 hidden size-80 text-deep/25 lg:block" />
+      <Threads strokeWidth="2" className="open-up-words -mb-6 -mr-4 hidden size-80 text-glow/25 lg:block" />
     </section>
   );
 }

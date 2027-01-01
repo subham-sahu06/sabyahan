@@ -102,7 +102,7 @@ export function LightField() {
         aria-hidden="true"
         className={`pointer-events-none fixed left-0 top-0 z-40 opacity-0 transition-[translate,opacity] duration-150 ease-out data-[on=link]:opacity-100 data-[on=page]:opacity-100 ${level === 'low' ? 'hidden' : ''} group`}
       >
-        <span className="block size-8 -translate-1/2 rounded-full border border-beam/70 transition-[scale,border-color] duration-200 group-data-[on=link]:scale-150 group-data-[on=link]:border-beam/40" />
+        <span className="block size-8 -translate-1/2 rounded-full border border-beam/70 shadow-[0_0_0_1px_rgb(10_17_48/0.3),inset_0_0_0_1px_rgb(10_17_48/0.3)] transition-[scale,border-color] duration-200 group-data-[on=link]:scale-150 group-data-[on=link]:border-beam/40" />
       </div>
     </>
   );
@@ -153,7 +153,7 @@ export function LightMenu() {
         Light
       </button>
       {open && (
-        <div id="light-menu" role="group" aria-label="How much light" className="settle absolute right-0 top-13 grid w-96 gap-1 rounded-2xl border border-line-2 bg-card p-2 shadow-[0_24px_60px_rgb(0_0_0/0.55)]">
+        <div id="light-menu" role="group" aria-label="How much light" className="settle card absolute! right-0 top-13 grid w-96 gap-1 rounded-2xl p-2">
           {Object.entries(LIGHTS).map(([key, { name, text }]) => {
             const Sign = ICONS[key];
             const on = key === level;
