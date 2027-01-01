@@ -11,7 +11,7 @@ function UniversityCards({ part, universities }) {
     code: short,
     name,
     lines: fitting.slice(0, 3),
-    note: ownPapers ? 'Papers by semester' : official.file ? 'Official papers by subject' : 'Official papers',
+    note: ownPapers ? 'Papers by semester' : (official.note ?? 'Official papers'),
   }));
   return <ChoiceCards cards={cards} linkTo={(card) => pyqPath(part, card.slug)} />;
 }

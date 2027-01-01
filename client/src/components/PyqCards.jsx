@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
-import { Code } from './SubjectGrid.jsx';
+import { Code, fullGrid, placeOf } from './SubjectGrid.jsx';
 
 const shortNumber = (card) => card.number.replace(' and ', ' & ');
 
@@ -31,8 +31,8 @@ function SemesterTile({ card, to }) {
 }
 
 /** How many places the semesters take in a row. "1 and 2" takes two. */
-const placeOf = (card) => (card.number.includes('and') ? 2 : 1);
-const placesOf = (cards) => cards.reduce((sum, card) => sum + placeOf(card), 0);
+const tilesOf = (card) => (card.number.includes('and') ? 2 : 1);
+const placesOf = (cards) => cards.reduce((sum, card) => sum + tilesOf(card), 0);
 
 const COLUMNS = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
 const SPANS = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4' };
@@ -42,7 +42,7 @@ const SPANS = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: '
  * With fewer of them the last one takes what is left of its row, and the card has no hole.
  */
 function SemesterTiles({ cards, linkTo }) {
-  const widths = cards.map(placeOf);
+  const widths = cards.map(tilesOf);
   const total = placesOf(cards);
   const columns = { 1: 1, 2: 2, 3: 3, 5: 3, 6: 3 }[total] ?? 4;
   const free = (columns - (total % columns)) % columns;
@@ -83,21 +83,12 @@ export function StreamCards({ streams, linkTo }) {
   );
 }
 
-/**
- * Cards to choose one thing from, like a branch or a university: three in a row on a laptop and two on a tablet.
- * Where three do not fit evenly, the last rows have two wider cards, so no place stays empty. cards: [{ slug, code, name, lines?, note? }]
- */
+/** Cards to choose one thing from, like a branch or a university. cards: [{ slug, code, name, lines?, note? }] */
 export function ChoiceCards({ cards, linkTo }) {
-  const count = cards.length;
-  const wider = count === 1 ? 0 : [0, 4, 2][count % 3];
-  const widthOf = (i) => {
-    const onTablet = count % 2 && i === count - 1 ? 'sm:col-span-2' : '';
-    return `${onTablet} ${count === 1 ? 'lg:col-span-6' : i >= count - wider ? 'lg:col-span-3' : 'lg:col-span-2'}`;
-  };
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-6">
+    <ul className={fullGrid}>
       {cards.map((card, i) => (
-        <li key={card.slug} className={`grid ${widthOf(i)}`}>
+        <li key={card.slug} className={`grid ${placeOf(i, cards.length)}`}>
           <Link to={linkTo(card)} className="flex min-w-0 flex-col card rounded-2xl p-5 transition-colors duration-150 hover:border-glow lg:p-6">
             <span className="mb-3 flex items-center justify-between gap-4">
               {card.code ? <Code>{card.code}</Code> : <span />}

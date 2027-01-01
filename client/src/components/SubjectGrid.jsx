@@ -33,6 +33,17 @@ export function CardColumns({ items, rowsOf, children }) {
   );
 }
 
+/**
+ * For cards of one size: three in a row on a laptop and two on a tablet. Where three do not fit evenly,
+ * the last rows have two wider cards, so no place stays empty. Gives the class for the card with this number.
+ */
+export const fullGrid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-6';
+export function placeOf(i, count) {
+  const wider = count === 1 ? 0 : [0, 4, 2][count % 3];
+  const onTablet = count % 2 && i === count - 1 ? 'sm:col-span-2' : '';
+  return `${onTablet} ${count === 1 ? 'lg:col-span-6' : i >= count - wider ? 'lg:col-span-3' : 'lg:col-span-2'}`;
+}
+
 /** A subject or branch code, always in the same place and in the same look, so the eye finds it first. */
 export function Code({ children }) {
   return <span className="wide rounded-md bg-lit-2 px-2.5 py-1 font-semibold tabular-nums text-glow">{children}</span>;

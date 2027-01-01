@@ -59,6 +59,12 @@ test('a college brings up its university, and only universities with papers can 
   assert.ok(findUniversities([...papers, { university: 'KIIT', part: 'end' }], 'end', 'kiit').open.length, 'a new university opens with its first paper');
 });
 
+test('in Mid Semester only the official pages that have Mid papers are left', () => {
+  assert.deepEqual(findUniversities([], 'mid').open.map(({ slug }) => slug), ['vssut']);
+  assert.deepEqual(officialPapers(universityAt('vssut', []), 'mid').links.map(({ name }) => name), ['Production Engineering']);
+  assert.ok(findUniversities([], 'end').open.length > 5);
+});
+
 test('every address is used once, and links go to secure pages', () => {
   const slugs = UNIVERSITIES.map(({ slug }) => slug);
   assert.equal(new Set(slugs).size, slugs.length);

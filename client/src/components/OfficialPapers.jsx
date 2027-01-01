@@ -111,7 +111,7 @@ export function OfficialPapers({ official: { text, file, links } }) {
   const { data, error, retry } = useLoaded(file);
 
   function body() {
-    if (!file || data?.length === 0) return <SiteCards sites={links} columns={3} />;
+    if (!file || data?.length === 0) return <SiteCards sites={links} fill />;
     if (error) return <LoadError error={error} retry={retry} />;
     if (!data) return <Loading />;
     return <SubjectFinder subjects={data} />;

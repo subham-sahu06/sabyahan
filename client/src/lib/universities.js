@@ -3,10 +3,14 @@ import { slugOf } from './paper-options.js';
 /** The university this site started with. */
 export const HOME_UNIVERSITY = 'NIST University';
 
+/** Each department of VSSUT has its own page of old papers. */
+const vssut = (department) => `https://www.vssut.ac.in/department/previous-question/${department}/`;
+
 /**
  * Universities and national institutes of Odisha. `short` is the name students use, `also` holds other names to find it by.
  * `official` are End Semester papers that the university or one of its colleges keeps open on its own website. They open there.
  * With `file` they can be searched here, `npm run papers:official` writes that list. Without it there are only `links`.
+ * A link with `mid` leads to a page that has Mid Semester papers too. `note` stands on the card of the university.
  */
 export const UNIVERSITIES = [
   { short: 'NIST', name: HOME_UNIVERSITY, town: 'Berhampur' },
@@ -15,6 +19,7 @@ export const UNIVERSITIES = [
     name: 'Biju Patnaik University of Technology',
     town: 'Rourkela',
     official: {
+      note: 'Official papers by subject',
       text: 'From the library of PMEC Berhampur, a government college under BPUT',
       file: '/official/bput.json',
       links: [{ name: 'Question papers', text: 'Exam years 2015-16 to 2025-26', href: 'https://sites.google.com/site/pmeclibrary2018/Services/question-papers' }],
@@ -117,7 +122,17 @@ export const UNIVERSITIES = [
   { short: 'IISER Berhampur', name: 'IISER Berhampur', town: 'Berhampur' },
   { short: 'IIT Bhubaneswar', name: 'IIT Bhubaneswar', town: 'Bhubaneswar' },
   { short: 'JKU', name: 'Jagadguru Kripalu University', town: 'Cuttack' },
-  { short: 'KIIT', name: 'KIIT', town: 'Bhubaneswar', also: 'Kalinga Institute of Industrial Technology' },
+  {
+    short: 'KIIT',
+    name: 'KIIT',
+    town: 'Bhubaneswar',
+    also: 'Kalinga Institute of Industrial Technology',
+    official: {
+      note: 'Official papers of B.Pharm',
+      text: 'On the website of its School of Pharmacy',
+      links: [{ name: 'B.Pharm', text: 'End Semester and supplementary papers of 2024 and 2025', href: 'https://ksp.kiit.ac.in/question/' }],
+    },
+  },
   { short: 'KISS', name: 'KISS', town: 'Bhubaneswar', also: 'Kalinga Institute of Social Sciences' },
   { short: 'KUU', name: 'Khallikote Unitary University', town: 'Berhampur' },
   { short: 'MMU', name: 'Maa Manikeshwari University', town: 'Bhawanipatna', also: 'Kalahandi University' },
@@ -136,11 +151,41 @@ export const UNIVERSITIES = [
   { short: 'SJSV', name: 'Shri Jagannath Sanskrit Vishwavidyalaya', town: 'Puri' },
   { short: 'SOA', name: "Siksha 'O' Anusandhan", town: 'Bhubaneswar', also: 'ITER' },
   { short: 'Silicon', name: 'Silicon University', town: 'Bhubaneswar' },
-  { short: 'SSU', name: 'Sri Sri University', town: 'Cuttack' },
+  {
+    short: 'SSU',
+    name: 'Sri Sri University',
+    town: 'Cuttack',
+    official: {
+      note: 'Official papers of distance courses',
+      text: 'On the website of its Centre for Distance and Online Education',
+      links: [{ name: 'Previous question papers', text: 'BBA, B.Com, MA Hindu Studies, MA Yoga and MPA Odissi, semester 1 of 2025', href: 'https://odl.srisriuniversity.edu.in/student-corner/old-question-paper/' }],
+    },
+  },
   { short: 'UUC', name: 'Utkal University of Culture', town: 'Bhubaneswar' },
   { short: 'VIMSAR', name: 'VIMSAR', town: 'Burla', also: 'Veer Surendra Sai Institute of Medical Sciences and Research' },
   { short: 'VDU', name: 'Vikram Dev University', town: 'Jeypore' },
-  { short: 'VSSUT', name: 'Veer Surendra Sai University of Technology', town: 'Burla', also: 'UCE' },
+  {
+    short: 'VSSUT',
+    name: 'Veer Surendra Sai University of Technology',
+    town: 'Burla',
+    also: 'UCE',
+    official: {
+      note: 'Official papers by department',
+      text: 'On the website of the university',
+      links: [
+        { name: 'Architecture', text: 'Semester 1 to 4', href: vssut('architecture') },
+        { name: 'Chemical Engineering', text: 'Papers by subject', href: vssut('chemical-engineering') },
+        { name: 'Civil Engineering', text: 'B.Tech and M.Tech', href: vssut('civil-engineering') },
+        { name: 'Computer Science', text: 'MCA, semester 1 to 5', href: vssut('computer-science-and-engineering') },
+        { name: 'Electrical Engineering', text: 'B.Tech and M.Tech', href: vssut('electrical-engineering') },
+        { name: 'Humanities', text: 'Papers of 2013 to 2016', href: vssut('humanities') },
+        { name: 'Mathematics', text: 'B.Tech and M.Sc', href: vssut('mathematics') },
+        { name: 'Mechanical Engineering', text: 'B.Tech and M.Tech', href: vssut('mechanical-engineering') },
+        { name: 'Physics', text: 'M.Sc', href: vssut('physics') },
+        { name: 'Production Engineering', text: 'B.Tech, Mid and End Semester', href: vssut('production-engineering'), mid: true },
+      ],
+    },
+  },
   { short: 'XIM', name: 'XIM University', town: 'Puri', also: 'XIMB Xavier' },
 ].map((university) => ({ ...university, slug: slugOf(university.short) }));
 
@@ -156,8 +201,12 @@ export const papersOf = (university, papers) => papers.filter((paper) => slugOf(
 
 export const universityAt = (slug, papers) => everyUniversity(papers).find((university) => university.slug === slug);
 
-/** All of them are from End Semester exams. */
-export const officialPapers = ({ official }, part) => (part === 'end' ? official : undefined);
+/** They are from End Semester exams, so in Mid Semester only the pages that have both are left. */
+export function officialPapers({ official }, part) {
+  if (part === 'end' || !official) return official;
+  const links = official.links.filter(({ mid }) => mid);
+  return links.length ? { ...official, file: undefined, links } : undefined;
+}
 
 const wordsOf = (text) => text.toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
