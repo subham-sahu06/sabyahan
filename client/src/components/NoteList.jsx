@@ -1,5 +1,5 @@
 import { ALL_BRANCHES } from '../lib/note-options.js';
-import { CardGrid, SubjectCard } from './SubjectGrid.jsx';
+import { SubjectCard } from './SubjectGrid.jsx';
 import { Button } from './ui.jsx';
 
 function groupBySubject(notes) {
@@ -39,10 +39,22 @@ function NoteRow({ note, showPerson }) {
   );
 }
 
+/**
+ * Three cards stand in a row on a laptop, and the two or four that are left over stand two in a row.
+ * On a tablet there are two in a row, and a last one without a neighbour takes the whole row.
+ */
+function widthOf(i, count) {
+  if (count === 1) return 'lg:col-span-2';
+  const leftOver = count % 3 === 1 ? 4 : count % 3;
+  const alone = count % 2 && i === count - 1;
+  return `${alone ? 'sm:col-span-2' : ''} ${i < count - leftOver ? 'lg:col-span-2' : 'lg:col-span-3'}`;
+}
+
 export function NoteList({ notes }) {
+  const subjects = groupBySubject(notes);
   return (
-    <CardGrid>
-      {groupBySubject(notes).map(([key, group]) => {
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-6">
+      {subjects.map(([key, group], i) => {
         const { subject, subjectCode, semester, branch, stream } = group[0];
         // When one person shared all the parts, the name stands once at the top and not in every row.
         const onePerson = group.every((note) => note.title && personOf(note) === personOf(group[0]));
@@ -55,11 +67,12 @@ export function NoteList({ notes }) {
               `Semester ${semester}, ${stream}${branch === ALL_BRANCHES ? ', all branches' : ` ${branch}`}`,
               onePerson && `Shared by ${personOf(group[0])}`,
             ].filter(Boolean)}
+            className={widthOf(i, subjects.length)}
           >
             {group.map((note) => <NoteRow key={note.id} note={note} showPerson={!onePerson} />)}
           </SubjectCard>
         );
       })}
-    </CardGrid>
+    </div>
   );
 }

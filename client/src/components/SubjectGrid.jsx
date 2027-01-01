@@ -12,9 +12,9 @@ export function Code({ children }) {
  * One subject with everything under it. A subject whose code changed carries both codes.
  * Cards in one row share their lines, so the papers start at the same height even when a name is long.
  */
-export function SubjectCard({ codes, name, lines = [], children }) {
+export function SubjectCard({ codes, name, lines = [], className = '', children }) {
   return (
-    <section className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 card rounded-2xl p-5 lg:p-6">
+    <section className={`row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 card rounded-2xl p-5 lg:p-6 ${className}`}>
       <div className="pb-4">
         <p className="flex flex-wrap gap-2">
           <span className="sr-only">Subject code </span>
