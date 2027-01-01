@@ -37,7 +37,7 @@ function PlaceCard({ place: { building, room, name, text, people = [] } }) {
   );
 }
 
-const COLUMNS = { 1: '', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3' };
+const COLUMNS = { 1: '', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-2' };
 const WIDTH = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3' };
 
 /** Two groups share a row only when their places fill all three columns of it. */

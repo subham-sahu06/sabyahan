@@ -43,6 +43,16 @@ export const PLACES = [
           { name: 'Prof. Swetanjali Maharana' },
         ],
       },
+      { building: GALLERIA, room: '407', people: [{ name: 'Dr. Bhabani Sankar Gouda' }] },
+      {
+        building: GALLERIA,
+        room: '408',
+        people: [
+          { name: 'Prof. Subham Behera' },
+          { name: 'Prof. Subham Sahu', role: 'Also in 410' },
+          { name: 'Prof. Swatikanta Mishra' },
+        ],
+      },
     ],
   },
   {
@@ -54,12 +64,21 @@ export const PLACES = [
     ],
   },
   {
-    id: 'coordinators',
-    name: 'Batch coordinators',
+    id: 'it',
+    name: 'IT office',
     // On a laptop these two groups share a row as long as they fill it.
     beside: 'hod',
     places: [
+      { building: GALLERIA, room: '412', people: [{ name: 'Ajay Kumar Kedia', role: 'Director of IT Infrastructure and Services' }] },
+    ],
+  },
+  {
+    id: 'coordinators',
+    name: 'Batch coordinators',
+    places: [
       { building: GALLERIA, room: '305', people: [{ name: 'Prof. Ashish Kumar Dass', role: '1st year batch coordinator, Assistant Professor' }] },
+      { building: GALLERIA, room: '405', people: [{ name: 'Prof. Rabindra Kumar Shial', role: '2nd year batch coordinator, Associate Professor' }] },
+      { building: GALLERIA, room: '307', people: [{ name: 'Dr. Santosh Kumar Kar', role: '4th year batch coordinator, Senior Assistant Professor' }] },
     ],
   },
   {
