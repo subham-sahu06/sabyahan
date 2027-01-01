@@ -48,5 +48,6 @@ The cards are panes of light glass on the dark page, all in one colour. That col
 ## Folders
 
 - `client/` is the React site. Its name is in `client/src/lib/sections.js`, the list of rooms and people in `client/src/lib/people.js`, the universities with their official papers in `client/src/lib/universities.js`.
+- `client/src/solved/` holds old papers with answers, one file for each subject like `nist/cse-204.md`. The lines with `>` say in which paper, where and for how many marks a question came, and the site sorts the topics by that. When a teacher has read the answers, write the name after `checked:` at the top of the file, and the note about it goes away.
 - `server/src/routes` holds the API, `server/src/models` the database models.
 - `server/src/storage` is the only place that saves, reads or deletes PDF files.

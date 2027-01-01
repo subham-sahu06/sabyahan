@@ -333,6 +333,9 @@ export function startLight(canvas, { level = 'bright', still = false, small = fa
   window.addEventListener('resize', wake);
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onBack);
+  // Words that come in later need their dark place too, also while the light stands still.
+  const words = new ResizeObserver(wake);
+  words.observe(document.body);
 
   build();
   wake();
@@ -357,6 +360,7 @@ export function startLight(canvas, { level = 'bright', still = false, small = fa
       window.removeEventListener('resize', wake);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onBack);
+      words.disconnect();
     },
   };
 }

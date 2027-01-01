@@ -1,4 +1,7 @@
+import { Link } from 'react-router';
+import { ChevronRight } from 'lucide-react';
 import { branchText, isFirstYear, marksText, PART_NAMES, sharedText, subjectCards } from '../lib/paper-options.js';
+import { solvedLink } from '../lib/solved.js';
 import { CardColumns, SubjectCard } from './SubjectGrid.jsx';
 import { Button } from './ui.jsx';
 
@@ -23,12 +26,28 @@ function PaperRow({ paper, details, showCode }) {
   );
 }
 
+/** The way to the same papers with answers */
+function SolvedRow({ to, subject }) {
+  return (
+    <li>
+      <Link to={to} className="group -my-2 flex items-center justify-between gap-4 rounded-lg py-2" aria-label={`Most asked questions of ${subject}, with answers`}>
+        <span>
+          <span className="block text-lg font-semibold text-glow group-hover:underline underline-offset-4">Most asked questions</span>
+          <span className="block text-sm text-ink-2">Every old question with its answer</span>
+        </span>
+        <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-glow" />
+      </Link>
+    </li>
+  );
+}
+
 /** `branchNames` is given where papers of many branches and universities meet, like the search. Then every row says whose paper it is. */
 export function PaperList({ papers, branchNames }) {
   return (
-    <CardColumns items={subjectCards(papers, Boolean(branchNames))} rowsOf={(card) => card.papers.length}>
+    <CardColumns items={subjectCards(papers, Boolean(branchNames))} rowsOf={(card) => card.papers.length + (solvedLink(card) ? 1 : 0)}>
       {(card) => (
         <SubjectCard key={card.key} codes={card.codes} name={card.subject}>
+          {solvedLink(card) && <SolvedRow to={solvedLink(card)} subject={card.subject} />}
           {card.papers.map((paper) => (
             <PaperRow
               key={paper.id}

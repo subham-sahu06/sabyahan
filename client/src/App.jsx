@@ -13,6 +13,7 @@ import { Search } from './pages/Search.jsx';
 import { UploadNotes } from './pages/UploadNotes.jsx';
 
 const Admin = lazy(() => import('./pages/Admin.jsx'));
+const Solved = lazy(() => import('./pages/Solved.jsx'));
 
 function ScrollToTop() {
   const navigation = useNavigationType();
@@ -42,6 +43,7 @@ export function App() {
           <Route path="/notes/upload" element={<UploadNotes />} />
           <Route path="/search" element={<Search />} />
           <Route path="/pyq" element={<Navigate to="/pyq/mid" replace />} />
+          <Route path="/pyq/solved/:university/:subject/:topic?" element={<Solved />} />
           <Route path="/pyq/:part/:university?/:stream?/:semester?/:branch?" element={<Pyq />} />
           <Route path="/research/:tab?" element={<Research />} />
           <Route path="/people" element={<People />} />
