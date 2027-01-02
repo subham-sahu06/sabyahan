@@ -1,7 +1,7 @@
 import { UNIVERSITIES, wordFinder } from './universities.js';
 
-/** The university whose official papers can be searched by subject. */
-export const LISTED = UNIVERSITIES.find(({ official }) => official?.file);
+/** The universities whose official papers can be searched by subject. */
+export const LISTED = UNIVERSITIES.filter(({ official }) => official?.file);
 
 /** Exam years in a list, the newest first. */
 export const yearsOf = (subjects) => [...new Set(subjects.flatMap(({ papers }) => papers.map(([year]) => year)))].sort().reverse();
@@ -20,6 +20,3 @@ export function findSubjects(subjects, text = '', year = '') {
     .filter(({ papers }) => papers.length)
     .sort((a, b) => startsWith(b) - startsWith(a) || b.papers.length - a.papers.length || a.name.localeCompare(b.name));
 }
-
-/** Google Drive shows the PDF there, and has a button to download it. */
-export const paperLink = (id) => `https://drive.google.com/file/d/${id}/view`;

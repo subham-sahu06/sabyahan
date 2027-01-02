@@ -37,29 +37,44 @@ const ENDS = [
 const ROMAN = /^(?:I{1,3}|IV|VI{0,3}|IX|X)$/i;
 const SMALL = new Set(['a', 'an', 'and', 'by', 'for', 'from', 'in', 'into', 'its', 'of', 'on', 'or', 'the', 'through', 'to', 'under', 'using', 'with']);
 const CAPITALS = new Set(
-  'AC AI ASIC CAD CAE CAM CFD CIM CMOS CNC DBMS DC DSP EHV ERP FACTS FEM GIS GPS HR HRM HT HVAC HVDC IC IOT IPR IT LT MATLAB MEMS MIS ML NDT OOP OOPS PCB PLC RCC RDBMS RF SCADA SOC SQL TQM TV UAV UML VHDL VLSI XML'.split(' '),
+  'AC AI AIML ASIC CAD CAE CAM CFD CIM CMOS CNC DBMS DC DSP EHV ERP FACTS FEM GIS GPS HR HRM HT HVAC HVDC IC IOT IP IPR IT LT MATLAB MEMS MIS ML NDT OOP OOPS PCB PLC RCC RDBMS RF SCADA SDD SOC SQL SSAD TCP TQM TV UAV UML VHDL VLSI XML'.split(' '),
 );
 
 /** Words that the library typed wrongly or in two ways, after the one to use. */
 const SPELLING = Object.fromEntries(
   [
-    'advanced: adcanced advamced advanceed advance',
+    'accommodation: accomodation',
+    'adjustment: adustment',
+    'advanced: adcanced advamced advanceed advance aavanced',
     'aerodynamics: aerodyanmics',
     'algorithms: algorthims',
+    'alloys: allovs',
     'alternative: alteranative',
     'analysis: analyisis',
     'analytics: analyics',
+    'applications: apllications',
     'architecture: architechure architectur',
+    'artificial: artifical',
+    'automation: automotion',
     'automotive: automative aetomative autemotive',
     'bearing: bearinng',
-    'behaviour: behavior',
+    'behaviour: behavior beheviour',
+    'biomaterials: biomaterialsals',
+    'biomedical: biomedicai',
     'biopharmaceutics: bipharmaceutics',
     'biostatistics: biostatics',
     'business: bussiness',
+    'characterisation: charecterisation',
     'chassis: chasis',
+    'chemistry: chemisry c4iemistry',
+    'circuit: cricuit',
+    'cmos: cmoss',
     'commerce: commerece',
-    'communication: comminication communicatoin',
+    'commissioning: commisioning',
+    'communication: comminication communicatoin communicaton communcation communucation',
+    'compiler: complier',
     'components: componants',
+    'computational: comutational',
     'conservation: conjervation',
     'construction: consstruction contruction',
     'controller: contoller',
@@ -70,69 +85,95 @@ const SPELLING = Object.fromEntries(
     'data: dat',
     'degradation: degration degardation',
     'delivery: deliverty',
-    'design: desizn disign esign',
-    'dynamics: dinamics',
+    'design: desizn disign esign desigh',
+    'digital: diqital digitla',
+    'dynamics: dinamics dynaiviics',
     'economics: econimics',
-    'electrical: electricl electrica',
+    'electrical: electricl electrica electrial',
+    'electro: electr',
     'electromagnetic: electromagenetic electromagentic electromagnentics',
     'electrometallurgy: electromettallurgy',
+    'electronic: electonic',
     'electronics: electroniucs electronis',
     'elements: elemenrts',
-    'engineering: engg engieneering engineeri engineeri9ng engineerin engineerning enginering enginnering egnineering eng',
+    'engineering: engg engieneering engineeri engineeri9ng engineerin engineerning enginering enginnering egnineering eng engnieering engieering enigineering engeneering engineeering engineeriog',
     'engines: engienes',
     'english: engilisg engilish',
-    'environmental: enviornmental enviromental envirnmental',
+    'entrepreneurship: entrepremeurship',
+    'environment: environement',
+    'environmental: enviornmental enviromental envirnmental environmenmtal',
+    'equipment: equipement equiment',
+    'estimation: estimatiqn',
     'experimental: experimemtal',
     'fatigue: fatique',
     'fiber: fibre',
+    'fixtures: fixures',
     'fluidization: fludization fluidzaton',
     'fuels: fules',
     'function: functon',
+    'functions: funtions',
+    'fundamentals: fundamemtals',
     'furnaces: furnances',
+    'geodesy: geodecy',
     'hvdc: hdvc',
     'hydraulic: hydrolic',
     'hydraulics: hydrlics',
     'improvement: improvment',
-    'instrumentation: instrumantation insturumentation',
-    'integrated: integraqted intigrated',
+    'information: informaion infomation',
+    'instrumentation: instrumantation insturumentation instrumenation',
+    'integrated: integraqted intigrated integated integerated',
     'intellectual: intelectual',
-    'introduction: introductin',
+    'internal: intenal',
+    'introduction: introductin inrtoduction inrotduction',
+    'irrigation: iriigation lrrigation',
     'kinematics: kinametics kinamatics kinmatics',
+    'language: laguage',
+    'learning: learninig',
+    'legislation: legistation',
     'lubrication: lubricaton',
     'machine: mahcine mahine',
     'machinery: machinary',
-    'machines: machies',
-    'management: mamagement managemen mangement mgmt',
-    'manufacturing: manafacturing manufactring',
+    'machines: machies mchines',
+    'maintenance: maintanence maintenence',
+    'management: mamagement managemen mangement mgmt managament aaanagement',
+    'manufacturing: manafacturing manufactring mafacturing',
     'material: metarial',
-    'materials: metarials meterials mterials',
+    'materials: metarials meterials mterials materialsal materialsals materals',
     'mathematics: matehematics matheamtics',
     'measurement: measurment',
     'mechanical: machanical',
-    'mechanics: mechnics machanics',
+    'mechanics: mechnics machanics mecahnics',
     'metallurgical: metallugical',
-    'metallurgy: metalurgy metllurgy metallurg mettallurgy mettalurgy',
+    'metallurgy: metalurgy metllurgy metallurg mettallurgy mettalurgy metahurgy',
     'methodology: methology',
-    'mining: minig',
+    'mining: minig miniong',
     'mitigation: mittigations',
     'mobile: moblie',
     'modelling: modeling',
     'modern: morden',
+    'multimedia: multimedta',
     'noise: niose',
     'numerical: numrical',
+    'object: obect',
     'operating: opertating opertaing',
     'optimization: optimisation',
-    'organization: organisation',
+    'organization: organisation orgainzation',
     'organizational: organisational orgnization orgnizational',
     'petroleum: petrolium',
     'pharmaceutical: pharmeceutical',
+    'photogrammetry: photogrammtery',
     'planning: planing',
     'power: powr powe',
+    'prefabricated: prefabrigated',
+    'principles: prinicples prinples',
+    'probability: proability probabiligy',
+    'processing: processinq',
     'product: prodoct',
-    'production: productino',
-    'programming: prograning',
+    'production: productino producion',
+    'programming: prograning progamming programing prograimming programwiing',
     'protective: proctetive',
     'prototyping: phototyping',
+    'quantitative: quantitive',
     'random: rendom',
     'refinery: refinary',
     'refrigeration: refrigration',
@@ -141,22 +182,32 @@ const SPELLING = Object.fromEntries(
     'remote: remot',
     'safety: sefety sefty',
     'satellite: satelite satelight',
+    'scheduling: scheuling',
     'science: scince',
+    'security: securityy',
     'semiconductor: semiconducter semiconductr semicondutor',
+    'signal: siqnal',
+    'simulation: stimulation',
     'software: softwear',
+    'solid: soled',
     'solidification: solidication',
     'solids: soilds',
     'statistical: statical',
+    'strength: strenght',
     'structural: structiral',
-    'structure: structcture structre styructure',
-    'structures: strucures structers',
+    'structure: structcture structre styructure strusture',
+    'structures: strucures structers structurers',
     'survey: survay',
     'surveying: survaying',
+    'sustainable: sustaiable',
     'system: sydtem',
     'systems: systemsb',
-    'techniques: techniues technics',
+    'techniques: techniues technics tectiniques technigues techbiques techiques techniaues',
+    'technologies: technologiesg technologes',
+    'technology: technlogy',
     'telecommunication: telecommunicaton telicommunication elecommunication',
-    'thermodynamics: thermodybamics theromdynamics',
+    'theory: theoryy',
+    'thermodynamics: thermodybamics theromdynamics thermodynamcis',
     'tooling: tolling',
     'toxicological: texicological',
     'toxicology: toxiology',
@@ -164,6 +215,8 @@ const SPELLING = Object.fromEntries(
     'transportation: taransportation transportaion transportion trnsporation',
     'universal: univershal',
     'using: unising',
+    'wearable: werable',
+    'wireless: wireles',
   ].flatMap((line) => {
     const [right, wrong] = line.split(': ');
     return wrong.split(' ').map((word) => [word, right]);
@@ -185,10 +238,41 @@ const NAMES = [
   [/^ipme and engineering/i, 'Introduction to Physical Metallurgy and Engineering'],
   [/physical methodology/i, 'Physical Metallurgy'],
   [/^ipr$/i, 'Intellectual Property Rights'],
+  [/^mlops$/i, 'MLOps'],
+  [/^devops$/i, 'DevOps'],
+  [/^cad ?cam$/i, 'CAD/CAM'],
+  [/\btcpip\b/i, 'TCP/IP'],
+  [/ m\/c$/i, ' Machinery'],
+  [/\s*\(incl\..*$/i, ''],
   [/^human resources management/i, 'Human Resource Management'],
   [/^mechanics of solid$/i, 'Mechanics of Solids'],
   [/^basics (?=civil|electrical|electronics|mechanical)/i, 'Basic '],
   [/conversiondevices/i, 'Conversion Devices'],
+  [/electronicsengineering/i, 'Electronics Engineering'],
+  [/^geoinformaticsfor /i, 'Geoinformatics for '],
+  [/^biomems$/i, 'Bio MEMS'],
+  [/'+$/, ''],
+  [/andmicrocontroller/i, 'and Microcontroller'],
+  [/andstart-ups/i, 'and Start-Ups'],
+  [/^ad\. /i, 'Advanced '],
+  [/^app\. /i, 'Applied '],
+  [/ app\.$/i, ' Applications'],
+  [/ comp\. /i, ' Computer '],
+  [/^drg\. estg\. /i, 'Drawing, Estimating '],
+  [/ drg\.$/i, ' Drawing'],
+  [/ eco\. /i, ' Economics '],
+  [/^intro\. /i, 'Introduction '],
+  [/ manag\.$/i, ' Management'],
+  [/^mech\. /i, 'Mechanical '],
+  [/ tech\.$/i, ' Technology'],
+  [/^wet\. /i, 'Wet '],
+  [/ measuring ins(?:tru)?$/i, ' Measuring Instruments'],
+  [/ (hardware|jigs)\. /i, ' $1, '],
+  [/\bmaths\b/i, 'Mathematics'],
+  [/\bautocad\b/i, 'AutoCAD'],
+  [/^proe \( creo design \)$/i, 'Pro/E (Creo Design)'],
+  [/^mf93s1 /i, ''],
+  [/^sdc it23s01 mernstack$/i, 'MERN Stack'],
 ];
 
 function niceWord(word, first) {
@@ -201,11 +285,13 @@ function niceWord(word, first) {
 const NOT_A_SUBJECT = /^(?:all speciali[sz]ations|manufac$|phyto$|set-\d)/i;
 
 /** "DATA STRUCTURE USING C" becomes "Data Structure using C". */
-function niceSubject(text) {
+export function niceSubject(text) {
   const clean = text
     .replace(/&/g, ' and ')
     .replace(/\bENGG\b\.?\s*/gi, 'Engineering ')
     .replace(/\s*,\s*/g, ', ')
+    .replace(/(\S)\(/g, '$1 (')
+    .replace(/(?<=\p{L}{4})[\s-]+([12])$/u, (_, number) => (number === '1' ? ' I' : ' II'))
     // The short name again at the end, like "Internet of Things (IOT)"
     .replace(/(.{8})\s*\(\s*[A-Z][A-Z\s/-]{1,7}\)$/, '$1')
     .replace(/^[A-Z]{2,4}\s*\(\s*(.{12,}?)\s*\)$/, '$1')
@@ -273,4 +359,38 @@ const single = (word) => ONE[word] ?? (word.length < 5 || /(?:[iu]|s)s$/.test(wo
 export function subjectKey(subject) {
   const words = subject.toLowerCase().split(/[^\p{L}\p{N}+]+/u).filter((word) => word && !SMALL.has(word));
   return words.some((word) => /^\p{L}{3,}/u.test(word)) || subject.length < 8 ? words.map(single).join('') : '';
+}
+
+/**
+ * One entry for each subject: { name, papers }, by name. Each row is [subject, paper], and a paper is
+ * [exam year, what else is known about the exam, branches, where the PDF is]. It is that short because there are thousands of them.
+ * The newest year comes first, and inside a year the order of the rows stays.
+ */
+export function bySubject(rows) {
+  const subjects = new Map();
+  for (const [subject, paper] of rows) {
+    const key = subjectKey(subject);
+    if (!key) continue;
+    if (!subjects.has(key)) subjects.set(key, { names: new Map(), papers: [] });
+    const { names, papers } = subjects.get(key);
+    names.set(subject, (names.get(subject) ?? 0) + 1);
+    papers.push(paper);
+  }
+  return [...subjects.values()]
+    .map(({ names, papers }) => ({
+      // Of two ways to write a subject the more common one is its name.
+      name: [...names].sort((a, b) => b[1] - a[1])[0][0],
+      papers: papers.sort((a, b) => b[0].localeCompare(a[0])),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Nov' 13", "FebruaryMarch-2022" or "APR_MAY 2025": { year: '2013', months: 'Nov', order } with the later month in `order`. Null without a year. */
+export function readExam(text) {
+  const [, year] = /(?:^|\D)(20\d\d|\d\d)(?:\D*$|\D)/.exec(text) ?? [];
+  if (!year) return null;
+  const found = [...text.matchAll(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|juy/gi)].map(([name]) => MONTHS.indexOf(name.toLowerCase() === 'juy' ? 'Jul' : name[0].toUpperCase() + name.slice(1).toLowerCase()));
+  return { year: year.length === 2 ? `20${year}` : year, months: [...new Set(found)].map((month) => MONTHS[month]).join('/'), order: Math.max(0, ...found) };
 }

@@ -21,7 +21,7 @@ You need Node 22 or newer, and Docker for the local database.
 | `npm run seed` | Adds sample notes with made-up names |
 | `npm run seed:clear` | Deletes every sample note and its file, nothing else. PYQ papers stay |
 | `npm run pyq:import -- <folder>` | Adds question papers from a folder that holds a `papers.json`. Papers already there are skipped. Papers of another university need its name there, like `"university": "Utkal University"` |
-| `npm run papers:official` | Reads the open library of PMEC Berhampur again and writes the list of BPUT papers that students search. The PDFs stay in the library. Run it when a new exam year is there |
+| `npm run papers:official` | Writes the lists of official papers that students search by subject: BPUT, Anna University, JNTU Hyderabad and RGPV Diploma. The PDFs stay on the websites of the libraries. Run it when a new exam is over. `npm run papers:official -- anna` reads only one of them |
 | `npm run notes:import -- <folder>` | Puts notes online from a folder that holds a `notes.json`. Notes already there are skipped |
 | `npm test` | Tests the server. Needs the local MongoDB |
 | `npm run build` | Builds the client into `client/dist` |

@@ -17,7 +17,8 @@ const TOP = 1.3;
  * and the last one of a column fills it, so all columns end at the same height. `rowsOf` says how many rows a card has.
  */
 export function CardColumns({ items, rowsOf, children }) {
-  const count = useSyncExternalStore(onResize, countColumns);
+  // Two cards share the whole width, so no column stays empty.
+  const count = Math.min(useSyncExternalStore(onResize, countColumns), items.length);
   const columns = Array.from({ length: count }, () => ({ length: 0, items: [] }));
   for (const item of items) {
     const shortest = columns.reduce((best, column) => (column.length < best.length ? column : best));
@@ -25,7 +26,7 @@ export function CardColumns({ items, rowsOf, children }) {
     shortest.length += TOP + rowsOf(item);
   }
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+    <div className="grid gap-4 lg:gap-6" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
       {columns.map((column, i) => (
         <div key={i} className="flex min-w-0 flex-col gap-4 *:last:grow lg:gap-6">{column.items.map(children)}</div>
       ))}

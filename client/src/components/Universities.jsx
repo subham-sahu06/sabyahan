@@ -1,4 +1,4 @@
-import { pyqPath } from '../lib/paper-options.js';
+import { PART_NAMES, pyqPath } from '../lib/paper-options.js';
 import { officialPapers } from '../lib/universities.js';
 import { OfficialPapers } from './OfficialPapers.jsx';
 import { ChoiceCards } from './PyqCards.jsx';
@@ -28,9 +28,9 @@ function Names({ title, text, children }) {
 const row = 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-3';
 
 /** Universities whose papers are not here yet. They are only names, so nobody opens an empty page. */
-function WaitingUniversities({ universities }) {
+function WaitingUniversities({ part, universities }) {
   return (
-    <Names title="More universities in Odisha" text="Their papers are not here yet">
+    <Names title="More universities" text={`Their ${PART_NAMES[part]} papers are not here yet`}>
       {universities.map(({ slug, name, town }) => (
         <li key={slug} className={row}>
           <span className="font-medium">{name}</span>
@@ -46,7 +46,7 @@ export function UniversityList({ part, open, waiting }) {
   return (
     <div className="space-y-12 lg:space-y-16">
       {open.length > 0 && <UniversityCards part={part} universities={open} />}
-      {waiting.length > 0 && <WaitingUniversities universities={waiting} />}
+      {waiting.length > 0 && <WaitingUniversities part={part} universities={waiting} />}
     </div>
   );
 }

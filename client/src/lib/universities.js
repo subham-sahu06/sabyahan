@@ -6,10 +6,18 @@ export const HOME_UNIVERSITY = 'NIST University';
 /** Each department of VSSUT has its own page of old papers. */
 const vssut = (department) => `https://www.vssut.ac.in/department/previous-question/${department}/`;
 
+/** Google Drive shows the PDF there, and has a button to download it. */
+const onDrive = (id) => `https://drive.google.com/file/d/${id}/view`;
+
+/** For PDFs in the folders of a website. Their names have spaces and other signs in them. */
+const inFolder = (folder) => (file) => folder + file.split('/').map(encodeURIComponent).join('/');
+
+const aktu = (page) => `https://aktu.ac.in/${page}.html`;
+
 /**
- * Universities and national institutes of Odisha. `short` is the name students use, `also` holds other names to find it by.
+ * Universities and national institutes of Odisha, and big universities of other states. `short` is the name students use, `also` holds other names to find it by.
  * `official` are End Semester papers that the university or one of its colleges keeps open on its own website. They open there.
- * With `file` they can be searched here, `npm run papers:official` writes that list. Without it there are only `links`.
+ * With `file` they can be searched here. `npm run papers:official` writes that list, and `paperAt` says where a paper of it opens. Without it there are only `links`.
  * A link with `mid` leads to a page that has Mid Semester papers too. `note` stands on the card of the university.
  */
 export const UNIVERSITIES = [
@@ -22,6 +30,7 @@ export const UNIVERSITIES = [
       note: 'Official papers by subject',
       text: 'From the library of PMEC Berhampur, a government college under BPUT',
       file: '/official/bput.json',
+      paperAt: onDrive,
       links: [{ name: 'Question papers', text: 'Exam years 2015-16 to 2025-26', href: 'https://sites.google.com/site/pmeclibrary2018/Services/question-papers' }],
     },
     collegesText: 'Most have the exam papers of BPUT. Autonomous colleges, like PMEC and GITA, write their own',
@@ -84,6 +93,86 @@ export const UNIVERSITIES = [
       'Synergy Institute of Engineering and Technology (SIET), Dhenkanal',
       'Trident Academy of Technology (TAT), Bhubaneswar',
     ],
+  },
+  {
+    short: 'AU',
+    name: 'Anna University',
+    town: 'Chennai',
+    also: 'CEG MIT ACT SAP',
+    official: {
+      note: 'Official papers by subject',
+      text: 'From the library of the university. These are the papers of its own campuses, like CEG and MIT. Affiliated colleges have other papers',
+      file: '/official/anna.json',
+      paperAt: inFolder('https://library.annauniv.edu/'),
+      links: [{ name: 'Question bank', text: 'Exams of 2011 to 2025, by department', href: 'https://library.annauniv.edu/question_bank.php' }],
+    },
+  },
+  {
+    short: 'JNTUH',
+    name: 'JNTU Hyderabad',
+    town: 'Hyderabad',
+    also: 'Jawaharlal Nehru Technological University',
+    official: {
+      note: 'Official papers by subject',
+      text: 'From the student services of the university. B.Tech, regulations R18 and R16. Semester 2-2 is not there',
+      file: '/official/jntuh.json',
+      paperAt: inFolder('https://studentservices.jntuh.ac.in/oss/resources/files/previousQPapers/1.B.Tech/'),
+      links: [{ name: 'Previous question papers', text: 'B.Tech, by regulation, semester and branch', href: 'https://studentservices.jntuh.ac.in/oss/syllabus.html?type=previousQPapers' }],
+    },
+  },
+  {
+    short: 'AKTU',
+    name: 'Dr. A.P.J. Abdul Kalam Technical University',
+    town: 'Lucknow',
+    also: 'UPTU APJ',
+    official: {
+      note: 'Official papers of 2012 to 2015',
+      text: 'On the website of the university, which has no newer ones. The name of each file is the subject code',
+      links: [
+        { name: 'Even semester 2014-15', text: 'By branch', href: aktu('evan-paper-2014-15') },
+        { name: 'Odd semester 2014-15', text: 'By branch', href: aktu('question-paper-odd-sem-2014-15') },
+        { name: 'Special carry over 2014-15', text: 'By branch', href: aktu('special-carry-over-2014-15') },
+        { name: 'December 2014', text: 'By subject code', href: aktu('dec-2014') },
+        { name: 'May 2014', text: 'By subject code', href: aktu('may-2014') },
+        { name: 'December 2013', text: 'By subject code', href: aktu('dec-2013') },
+        { name: 'May 2013', text: 'By subject code', href: aktu('may-2013') },
+        { name: 'December 2012', text: 'By subject code', href: aktu('dec-2012') },
+        { name: 'May 2012', text: 'By paper ID', href: aktu('may-2012') },
+      ],
+    },
+  },
+  {
+    short: 'VTU',
+    name: 'Visvesvaraya Technological University',
+    town: 'Belagavi',
+    official: {
+      note: 'Official model papers',
+      text: 'On the website of the university. It shows model papers for every scheme, but no papers of old exams',
+      links: [{ name: 'Model question papers', text: 'B.E., B.Tech and B.Arch, by scheme and subject code', href: 'https://vtu.ac.in/model-question-paper-b-e-b-tech-b-arch/' }],
+    },
+  },
+  {
+    short: 'MAKAUT',
+    name: 'Maulana Abul Kalam Azad University of Technology',
+    town: 'Haringhata',
+    also: 'WBUT West Bengal',
+    official: {
+      note: 'Official papers of 2009 to 2013',
+      text: 'On the website of the university, which has no newer ones',
+      links: [{ name: 'Question paper database', text: 'Choose the course, the stream, the semester and the year', href: 'https://qpaper.makautwb.ac.in/' }],
+    },
+  },
+  {
+    short: 'RGPV',
+    name: 'Rajiv Gandhi Proudyogiki Vishwavidyalaya',
+    town: 'Bhopal',
+    official: {
+      note: 'Official papers of Diploma',
+      text: 'Papers of the Diploma exams, from Dr. B.R. Ambedkar Polytechnic College Gwalior, a government college under RGPV',
+      file: '/official/rgpv.json',
+      paperAt: onDrive,
+      links: [{ name: 'Diploma question papers', text: 'Exams of 2014 to 2025, by paper code', href: 'https://www.polygwalior.ac.in/diploma_papers.php' }],
+    },
   },
   {
     short: 'Utkal',

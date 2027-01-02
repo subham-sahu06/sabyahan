@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { useLoaded } from '../lib/hooks.js';
-import { findSubjects, paperLink, yearsOf } from '../lib/official-papers.js';
+import { findSubjects, yearsOf } from '../lib/official-papers.js';
 import { Select } from './Field.jsx';
 import { SiteCards } from './SiteCards.jsx';
 import { CardColumns, SubjectCard } from './SubjectGrid.jsx';
@@ -17,14 +17,14 @@ function heightOf({ papers }) {
   return rows.reduce((sum, row) => sum + row, papers.length > ROWS ? 56 : 0) / 80;
 }
 
-function OfficialPaper({ subject, paper: [year, about, branches, id] }) {
+function OfficialPaper({ subject, paper: [year, about, branches, id], paperAt }) {
   return (
     <li className="flex items-start justify-between gap-4">
       <div className="min-w-0">
         <p className="text-lg font-semibold tabular-nums">{year}</p>
         {[about, branches].filter(Boolean).map((line) => <p key={line} className="break-words text-sm text-ink-2">{line}</p>)}
       </div>
-      <Button look="soft" href={paperLink(id)} {...outside} aria-label={`View ${subject}, ${year}${about && `, ${about}`}`}>
+      <Button look="soft" href={paperAt(id)} {...outside} aria-label={`View ${subject}, ${year}${about && `, ${about}`}`}>
         View
         <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
       </Button>
@@ -32,11 +32,11 @@ function OfficialPaper({ subject, paper: [year, about, branches, id] }) {
   );
 }
 
-function OfficialSubject({ name, papers }) {
+function OfficialSubject({ name, papers, paperAt }) {
   const [open, setOpen] = useState(false);
   return (
     <SubjectCard codes={[]} name={name}>
-      {(open ? papers : papers.slice(0, ROWS)).map((paper) => <OfficialPaper key={paper[3]} subject={name} paper={paper} />)}
+      {(open ? papers : papers.slice(0, ROWS)).map((paper) => <OfficialPaper key={paper[3] + paper[1]} subject={name} paper={paper} paperAt={paperAt} />)}
       {papers.length > ROWS && (
         <li>
           <Button look="quiet" aria-expanded={open} aria-label={`${open ? 'Fewer' : 'All'} papers of ${name}`} onClick={() => setOpen(!open)} className="-mx-2 -my-1">
@@ -48,11 +48,11 @@ function OfficialSubject({ name, papers }) {
   );
 }
 
-/** One card for each subject. An opened card stays in its column, so nothing jumps around. */
-export function OfficialSubjects({ subjects }) {
+/** One card for each subject. An opened card stays in its column, so nothing jumps around. `paperAt` says where a paper opens. */
+export function OfficialSubjects({ subjects, paperAt }) {
   return (
     <CardColumns items={subjects} rowsOf={heightOf}>
-      {({ name, papers }) => <OfficialSubject key={`${name} ${papers.length}`} name={name} papers={papers} />}
+      {({ name, papers }) => <OfficialSubject key={`${name} ${papers.length}`} name={name} papers={papers} paperAt={paperAt} />}
     </CardColumns>
   );
 }
@@ -61,7 +61,7 @@ const FIRST = 12;
 const MORE = 24;
 
 /** The list of subjects with a box to find one and the exam years. */
-function SubjectFinder({ subjects }) {
+function SubjectFinder({ subjects, paperAt }) {
   const [params] = useSearchParams();
   const [words, setWords] = useState(params.get('subject') ?? '');
   const [year, setYear] = useState('');
@@ -92,7 +92,7 @@ function SubjectFinder({ subjects }) {
         </Select>
       </form>
       <p role="status" className="sr-only">{(words || year) && `${found.length} subjects found`}</p>
-      {found.length ? <OfficialSubjects subjects={found.slice(0, shown)} /> : (
+      {found.length ? <OfficialSubjects subjects={found.slice(0, shown)} paperAt={paperAt} /> : (
         <Message title="No subject with this name" text="Try one word of it, or choose all exam years">
           <Button onClick={() => pick(() => { setWords(''); setYear(''); })}>See all subjects</Button>
         </Message>
@@ -107,14 +107,14 @@ function SubjectFinder({ subjects }) {
 }
 
 /** Papers that a university or its college keeps open on its own website: by subject where there is a list, else only the way there. */
-export function OfficialPapers({ official: { text, file, links } }) {
+export function OfficialPapers({ official: { text, file, paperAt, links } }) {
   const { data, error, retry } = useLoaded(file);
 
   function body() {
     if (!file || data?.length === 0) return <SiteCards sites={links} fill />;
     if (error) return <LoadError error={error} retry={retry} />;
     if (!data) return <Loading />;
-    return <SubjectFinder subjects={data} />;
+    return <SubjectFinder subjects={data} paperAt={paperAt} />;
   }
 
   return (
